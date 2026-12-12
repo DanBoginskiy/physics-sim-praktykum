@@ -37,6 +37,19 @@ ol.steps{padding-left:22px;font-size:14px}ol.steps li{margin-bottom:8px}
 .dev details{margin:4px 0 0 4px}.dev details summary{font-weight:500;color:var(--sec);font-size:13px}
 @media(max-width:800px){.sliders{grid-template-columns:1fr}#scene{aspect-ratio:auto;height:62vw;min-height:250px}}
 </style>
+<style>
+.dev h3{font:600 14px system-ui;color:#b8431a;margin-bottom:6px}
+.dev p{font-size:13.5px;color:var(--sec)}
+.intg{font-family:Georgia,serif;font-size:22px;margin:10px 0 12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.intg .lim{display:inline-flex;flex-direction:column;align-items:center;line-height:1}
+.intg .lim span{font-size:34px;line-height:.9}.intg .lim sup,.intg .lim sub{font-size:13px}
+.intg .fr{display:inline-flex;flex-direction:column;align-items:center;font-size:18px}
+.intg .fr span:first-child{border-bottom:1.5px solid var(--ink);padding:0 4px}
+.gate{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.gate input{font:14px system-ui;padding:6px 10px;border:1px solid var(--axis);border-radius:8px;width:220px}
+#devMsg{font-size:13px}#devMsg.no{color:#c81e1e}#devMsg.ok{color:#0d7a55}
+#devBody[hidden]{display:none}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -75,18 +88,17 @@ ol.steps{padding-left:22px;font-size:14px}ol.steps li{margin-bottom:8px}
   </ol>
 </div>
 
-<details class="dev">
-  <summary>Для розробника: у цій симуляції є навмисні похибки — знайди й виправ</summary>
-  <ol>
-    <li>Під сценою два кути: «кут за формулою в коді» і «кут, виміряний по траєкторії». Це той самий фізичний кут — чому числа різні? Збільш B до ~0,9 Тл: різниця росте чи зменшується?
-      <details><summary>де шукати</summary>Функція <code>nums()</code>. Яке наближення там зроблено і коли воно справедливе?</details></li>
-    <li>Постав B = 1,5 Тл або U = 100 кВ. Що відбувається з траєкторією? Що в цей момент «бачить» протон фізично?
-      <details><summary>де шукати</summary>Функція <code>geom()</code>: що повертає <code>Math.asin</code>, коли аргумент більший за 1? Цей випадок треба обробити окремо (див. крок 4 розв'язання).</details></li>
-    <li>На подумати: а якщо протон розігнати до 500 МВ? Яку формулу тоді треба брати для імпульсу?</li>
-  </ol>
-</details>
+<section class="dev" id="dev">
+  <h3>Для розробника: у цій симуляції є навмисні похибки</h3>
+  <p>Підказки зашифровано. Щоб їх відкрити, обчисли інтеграл — методом заміни змінної або внесенням під знак диференціала —
+  і введи відповідь (число з точністю до сотих або точний вираз, напр. <code>ln(2)</code>, <code>1/3</code>).</p>
+  <div class="intg"><span class="lim"><sup>1</sup><span>∫</span><sub>0</sub></span> <i>x</i> · e<sup><i>x</i>²</sup> d<i>x</i> = ?</div>
+  <div class="gate" id="devGate"><input id="devIn" placeholder="відповідь" autocomplete="off"><button class="ibtn" id="devBtn">відкрити підказки</button></div>
+  <p id="devMsg"></p>
+  <div id="devBody" hidden></div>
+</section>
 </div>
-
+<script id="devdata" type="application/json">{"c": "nOPvS2rkgwlLufvjlcqlofkOHVNRB+fLQ7uyAITfum+OSJDvfelFIqZuqdy4uLaOF2EXQcF1axqJuxBQWNQOfx+c4/tA6/TGvogO2oW4/j9zDVqARHlsMp1qLPA8MkUPKh7tP07+ti+E8nWTamnz6p/La5HudNs4YZG9QzqRzya5um5gYS/AmAKZaG+1aJ/mieLlVWC29NSKzI/j/vKs2tGTCCzi+Bn2uIfcMD2D9R3WQXD9JvDggS+2s/qaZXV3SVe4e3eLwbRTzRYJ7QdBeIcQsZN6HUkPUTOer+3lydJa036iAlKyi7ntjS76Aodd3ZR3wqUdRGu0JARlaM5aW5c79XXnOb95olQTG9iimrojqgPsXAoYuPbOl0gkHxSsOpcdJO9CguGq/SOIjFoanSvphkoZElBtQkPebGSh2n91H2EyDxtGUEKoyh15Ylr0JgHScFDrWQ3G79EUHAY1NHPJwBSW/qBqORGDYBeVD9wPAgSz0jZxkXnPlDkqK82y4mgIeMybT7DWub4emceXEdat1uvsRGlCRHBaKfj3fbNWBlRtEUAiSrNE/JU6QyF8vLfBeFfbO1AYIjei2Bm4V3yYn5xOkYdpHMMvI/v01kTFpr2J8RKy3+xCirbCQOD56F3OSuQqEmZO3BmiWBsO68vbzm8S/Ar5UhsE4QoWTVYr7DnAYjRYdyGNLGOFCMMKnP9qiR3NH5xZ+9hBQugf9SCb/Pv3vnrTOSszFGcJ9NhPHNnDhCJ14CHNlxgGYjUMDj4lcK/wi++HuH29aY8PkYci0GXuU4sgf8VQ9wVASEdcUwFNakxtKa3ZwSji2GHNqFPoFbRuC1XpElZvQx7xU1GrQdDl1QyxuQszyZVM1+IFymmg/XHWZOa4u72jhcEEDqwPabgqjlALTAqyUDFt3fUdbMxi1DYZ3p8DqUM12WKto0TrySd4zI3E2orJXRKAXEEJcn2vA7CdhB+qpL/FKOnwxgh1BMzJMtL/Sige9WBWucsUzJhvJ/0+5qOWNn9rT+QIOaPRQq1NTdLX2yhD6hAMJ6Y9SeSYGGd9uLVblnwKPt+NveIdT6NBH4aL+auYHDPXKCyn2TbEizZIYcdpcb2x87TC475CHBzYrr2lWO9i+pDjlAj7KEH/4q59XaVAandzJ1J7fskEjRCW4eLXYB16pqLEUZMvQh0w8EOEaBbiHN1F1Oxg2Lj+Q99tYfyzRPClem00wwlSNf43wH2AWCjKhwQ5/x/BQDI16nhzQ3InJZU7532/uTvWe/UbsGOx8gwLzX6p8aSfyRr+Fx1svTuh8jqnqqmgtWLJ5nc0UqGc9VyeXH5o2xEQcRzKCYEwEasF1XaUSOewXldaNmMinIcamR+KJCgDPom24nZAo3kkzTAhotPn5uSX6L32RXNjPLGJ5COGFfC6sEXamDwAZk6Nrsxx3VGgff/djqZUioCmUFeJV9P/R3xGQKrTqcgDnWSawHxqL/3s3DhwbtW4+uBvCD9Gs5Ttz+/M1MdEoP9hcNGKLiJN2lao2xs1XJ8AHqgI2WVwGKLyani9A0JF7G/PRv3GzB7NFwgQJHhOa6cNqKNlWcNaTxRg", "h": 1918253954}</script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -241,6 +253,37 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 sync(); requestAnimationFrame(loop);
+
+/* ---------- замок на підказках: ключ — значення інтеграла ---------- */
+(function(){
+  const D=JSON.parse(document.getElementById('devdata').textContent);
+  const fnv=s=>{let h=0x811c9dc5; for(const b of new TextEncoder().encode(s)){h^=b; h=Math.imul(h,0x01000193)>>>0;} return h>>>0;};
+  function stream(seed,n){let a=seed>>>0; const o=new Uint8Array(n);
+    for(let i=0;i<n;i++){a=(a+0x6D2B79F5)>>>0; let t=Math.imul(a^(a>>>15),1|a)>>>0;
+      t=(((t+(Math.imul(t^(t>>>7),61|t)>>>0))>>>0)^t)>>>0; o[i]=Math.floor(((t^(t>>>14))>>>0)/4294967296*256);} return o;}
+  /* відповідь можна ввести числом (0,69) або виразом: ln(2), 1/3, (e-1)/2, sqrt(2), pi */
+  function evalAns(s){
+    s=s.trim().toLowerCase().replace(/,/g,'.').replace(/π/g,'pi').replace(/√/g,'sqrt').replace(/\^/g,'**').replace(/·|×/g,'*');
+    if(!/^[0-9+\-*/().\s]*(?:(?:ln|log|sqrt|pi|e)[0-9+\-*/().\s]*)*$/.test(s)) return NaN;
+    s=s.replace(/\bln\b|\blog\b/g,'Math.log').replace(/\bsqrt\b/g,'Math.sqrt').replace(/\bpi\b/g,'Math.PI').replace(/\be\b/g,'Math.E');
+    try{return Number(Function('"use strict";return ('+s+')')());}catch(e){return NaN;}
+  }
+  const msg=document.getElementById('devMsg'), inp=document.getElementById('devIn');
+  function tryOpen(){
+    const v=evalAns(inp.value);
+    if(!isFinite(v)){msg.className='no'; msg.textContent='не розумію запис — введи число або вираз, напр. 0,69 чи ln(2)'; return;}
+    const key=v.toFixed(2);
+    const ct=Uint8Array.from(atob(D.c),c=>c.charCodeAt(0)), ks=stream(fnv('k:'+key),ct.length);
+    const pt=ct.map((x,i)=>x^ks[i]);
+    let html=''; try{html=new TextDecoder('utf-8',{fatal:true}).decode(pt);}catch(e){}
+    if(fnv('chk:'+html)!==D.h){msg.className='no'; msg.textContent='не збігається. Перевір заміну й не забудь перерахувати межі інтегрування.'; return;}
+    msg.className='ok'; msg.textContent='правильно! Підказки відкрито.';
+    const body=document.getElementById('devBody'); body.innerHTML=html; body.hidden=false;
+    document.getElementById('devGate').hidden=true;
+  }
+  document.getElementById('devBtn').onclick=tryOpen;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter') tryOpen();});
+})();
 </script>
 </body>
 </html>

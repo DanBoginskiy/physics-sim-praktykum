@@ -37,6 +37,19 @@ ol.steps{padding-left:22px;font-size:14px}ol.steps li{margin-bottom:8px}
 .dev details{margin:4px 0 0 4px}.dev details summary{font-weight:500;color:var(--sec);font-size:13px}
 @media(max-width:800px){.sliders{grid-template-columns:1fr}#scene{aspect-ratio:auto;height:62vw;min-height:250px}}
 </style>
+<style>
+.dev h3{font:600 14px system-ui;color:#b8431a;margin-bottom:6px}
+.dev p{font-size:13.5px;color:var(--sec)}
+.intg{font-family:Georgia,serif;font-size:22px;margin:10px 0 12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.intg .lim{display:inline-flex;flex-direction:column;align-items:center;line-height:1}
+.intg .lim span{font-size:34px;line-height:.9}.intg .lim sup,.intg .lim sub{font-size:13px}
+.intg .fr{display:inline-flex;flex-direction:column;align-items:center;font-size:18px}
+.intg .fr span:first-child{border-bottom:1.5px solid var(--ink);padding:0 4px}
+.gate{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.gate input{font:14px system-ui;padding:6px 10px;border:1px solid var(--axis);border-radius:8px;width:220px}
+#devMsg{font-size:13px}#devMsg.no{color:#c81e1e}#devMsg.ok{color:#0d7a55}
+#devBody[hidden]{display:none}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -77,18 +90,17 @@ ol.steps{padding-left:22px;font-size:14px}ol.steps li{margin-bottom:8px}
   </ol>
 </div>
 
-<details class="dev">
-  <summary>Для розробника: у цій симуляції є навмисні похибки — знайди й виправ</summary>
-  <ol>
-    <li>Натисни «поставити v = E/B». За розв'язанням електрон має пролетіти прямо. Що бачиш? Подивись, куди напрямлені стрілки двох сил на електроні.
-      <details><summary>де шукати</summary>Функція <code>force()</code>: з яким знаком заряду рахується кожна з двох сил? Перевір векторний добуток <b>v</b> × <b>B</b> на папері для B «від нас».</details></li>
-    <li>Коли виправиш знак, постав E = 0. Залишиться чисте магнітне поле: електрон має крутитися по замкненому колу, а його кінетична енергія — не змінюватись (магнітна сила роботи не виконує). Подивись на число «Wk на виході / Wk на вході». Чому воно більше за 1?
-      <details><summary>де шукати</summary>Функція <code>simulate()</code>: як оновлюються швидкість і координата? Спробуй зменшити <code>dt</code> у 10 разів — що змінилось? Пошукай «Boris pusher» або «напівнеявний метод Ейлера».</details></li>
-    <li>На подумати: чому в умові «мінімальна» швидкість? Яку швидкість треба мати, якщо електрон влітає під кутом 30° до ліній <b>B</b>?</li>
-  </ol>
-</details>
+<section class="dev" id="dev">
+  <h3>Для розробника: у цій симуляції є навмисні похибки</h3>
+  <p>Підказки зашифровано. Щоб їх відкрити, обчисли інтеграл — методом заміни змінної або внесенням під знак диференціала —
+  і введи відповідь (число з точністю до сотих або точний вираз, напр. <code>ln(2)</code>, <code>1/3</code>).</p>
+  <div class="intg"><span class="lim"><sup>e</sup><span>∫</span><sub>1</sub></span> <span class="fr"><span>ln <i>x</i></span><span><i>x</i></span></span> d<i>x</i> = ?</div>
+  <div class="gate" id="devGate"><input id="devIn" placeholder="відповідь" autocomplete="off"><button class="ibtn" id="devBtn">відкрити підказки</button></div>
+  <p id="devMsg"></p>
+  <div id="devBody" hidden></div>
+</section>
 </div>
-
+<script id="devdata" type="application/json">{"c": "s/5VOzcsA7DBtZ0FXo7kzDR9Azj3GQeiiI5VI8bXl+vwSsuHqjJgxOn8CS+/YQcMqbxUlrN+WziuIdV2SiJhKM0anzKoXVIWpAtJXS5JxKtDA9zhpttaJn+2eZNVVSMMbbXPo1Ua3L+pJpoRWZvdlNbsAS0B0KussRt7iTmm4bewpBu3fI1O8yvBWrJtYBn3r2/wODEbhRxrVvnTTcUx1EPCqtqij3ewnGRHb8BKd/6Y1a07ei0XAsVjQT2C6CWwqbmg819DX/9IC9g0+eXmgopn9wzEbhlxRS1EcSyYW03el7ATn36/A3IoJ3xXZ55epIXQN7hJzY7CZywSFgFQ+0ZMkq1xOyqidHtWHXrL3xu48Jz6DNpYrgHecvFj0vkMbtjWp1tApcGHD2w0pE0dk6UDVXxCOLx+mNCHgGFK6N2UhVqXOefQrghsxSb2yGfSMqZ+rCIQc+cAHpgm96+zQVJze0CbvKNWTTajopWLdYaf21pos+K0qw1f4AziJgR4rXodTTsQqU7sWwW8r26nhje3wnOWTbdbXO7oRp+sOoBrtINo2gTOnip1cBGISCpzNbEEwi1FqEdF4MC8ykJQ6eeVQ+pwN7MNIl8+vEQvtQpndOHsjHRK0MvvUblFS1fgh0zkbOMVskKSdSSCgMdkIQAQPV3iFR9HtMCPeRr5RAP7XNG9wcbL5wnjpM2wZyr5XuU8tgRNV3CyhWve/u3s4b15Pn51ljCVP+FKpbvoHKHnRntIqQ3a2kOpjm3DASRn/aadKUro+Y3jLCSVj+KIhO4rcjXiTaSR6ZDw7qhhSBdsjMj2wYlQa12Z6pnhfpnCdgp2FDDQKbav8fpcDUqeZFfOznp8aMqUBxSAU7/efK2rDq+qjthfB8kB9mxum1zHZ6waE3HyzDccvzTeweHccxvT602DXlZ4oQwfsIb2lPgVsVyZkcaS/jcLMBR22Yyu1gsO+CtwFQwwNTl8RIpMZh5Aj0tpBMcQmcFbkidqzV3gaC61fQZIU8dGvq87lPemlDIs+mvpjN10+qcBHinD9jBH3zB2thqRJKkSEeqRTiJ8dpRMUDWJPsfXA0l/s452nWtyErUhyobPQAFmd/TTGB1sWkZZOkefMYJFxkHx2SnvA+M6LOd8YM0N8Dz4SP/sRNnuRdHiiq9WLD4IMqjIGd/PwYZp5NyxzABDsaZ24uvzZ0GXF+TOLKN5DAUcmDSYwRaezYeo5BAXCphR29V70N5X40Gyy6gMLqsRB8qQaiDDP9tLiV7O6xfb4OHFY6mcxkbbkcgRYHSPLJnWE6jZRM4rKtLuOPvNxcoTFlQ4c7mYBoqZTvseYi+ITwaldj7oRcmZb9NZtrt77Z3odwHyW9yGr0WlfwxTUebnsMj9GMHyWdXmqgnqXJvu781TjOvQBuv+Tkswff7/cRem+aLLJa8C00lFKuHyhL45LRty7U1nGs9FVoTMn39Yft4dSJfDfKi+RoGUJE801u9RWpt+9MJrJpRDdupNHBKjMao9/ABHbhftX4xYHHy8Y2VeJDGYQhUvCvG/R5cEjRzecyImYiB6r8Kh/0XUP+sdh3Mf3iU7oNhCCp06Tw9u7/g/3cZnHboJh5Rvp6kU6T28hdccrMRE7w3yvddbQEFc2408t6hoSV/MCq6eS/oY0ILaI70fK6dvUwHTnhAbZSrjo9BcttkUCpvwK6EaMl0ln5CUxaBHHWkTjU96lsud6TXS/jHi0EyVYV9GOjTFyLaY283Gp0EnPpvEJkB88HJRJS1NyZglxbvLKJYf0a8ZC+i43NyRRVRHKjwL/seel1XyEPrlc80bM86teaqSb49E4iU+lOJHVAwfS7kTIfBKcoeslCKS+PTAMYNCspRO7g1yo7+4B9e3mZ0NwCzW/lXBbv8Cg9dHUZrx1maVLkM4x4+JrydmB9XHYrSxC7BgQz8uRzZvFQznR2oq+MomdcFzdJUIzAQz0mpGrVFMnZZqfeCsLepsRdvSP87oPEZUnQIFeNJRnX8C2Woz2CvKCbJbwaSeiUqDYV6F5752nfJL8bJKNB6afQdfCYfAiyOcnGXzeZgDT12v2p6M3rl95/2q80C4z4ssHOnhlU46Rl0nJHn9SUd0+FyeCnBjehu1GJDExSzfSltU0BTrzNzXCdfACPdeNQFFGeEvCQDCkouVZsDbIbmwXsigwDlGXpr1wGPL", "h": 270065910}</script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -249,6 +261,37 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 sync(); requestAnimationFrame(loop);
+
+/* ---------- замок на підказках: ключ — значення інтеграла ---------- */
+(function(){
+  const D=JSON.parse(document.getElementById('devdata').textContent);
+  const fnv=s=>{let h=0x811c9dc5; for(const b of new TextEncoder().encode(s)){h^=b; h=Math.imul(h,0x01000193)>>>0;} return h>>>0;};
+  function stream(seed,n){let a=seed>>>0; const o=new Uint8Array(n);
+    for(let i=0;i<n;i++){a=(a+0x6D2B79F5)>>>0; let t=Math.imul(a^(a>>>15),1|a)>>>0;
+      t=(((t+(Math.imul(t^(t>>>7),61|t)>>>0))>>>0)^t)>>>0; o[i]=Math.floor(((t^(t>>>14))>>>0)/4294967296*256);} return o;}
+  /* відповідь можна ввести числом (0,69) або виразом: ln(2), 1/3, (e-1)/2, sqrt(2), pi */
+  function evalAns(s){
+    s=s.trim().toLowerCase().replace(/,/g,'.').replace(/π/g,'pi').replace(/√/g,'sqrt').replace(/\^/g,'**').replace(/·|×/g,'*');
+    if(!/^[0-9+\-*/().\s]*(?:(?:ln|log|sqrt|pi|e)[0-9+\-*/().\s]*)*$/.test(s)) return NaN;
+    s=s.replace(/\bln\b|\blog\b/g,'Math.log').replace(/\bsqrt\b/g,'Math.sqrt').replace(/\bpi\b/g,'Math.PI').replace(/\be\b/g,'Math.E');
+    try{return Number(Function('"use strict";return ('+s+')')());}catch(e){return NaN;}
+  }
+  const msg=document.getElementById('devMsg'), inp=document.getElementById('devIn');
+  function tryOpen(){
+    const v=evalAns(inp.value);
+    if(!isFinite(v)){msg.className='no'; msg.textContent='не розумію запис — введи число або вираз, напр. 0,69 чи ln(2)'; return;}
+    const key=v.toFixed(2);
+    const ct=Uint8Array.from(atob(D.c),c=>c.charCodeAt(0)), ks=stream(fnv('k:'+key),ct.length);
+    const pt=ct.map((x,i)=>x^ks[i]);
+    let html=''; try{html=new TextDecoder('utf-8',{fatal:true}).decode(pt);}catch(e){}
+    if(fnv('chk:'+html)!==D.h){msg.className='no'; msg.textContent='не збігається. Перевір заміну й не забудь перерахувати межі інтегрування.'; return;}
+    msg.className='ok'; msg.textContent='правильно! Підказки відкрито.';
+    const body=document.getElementById('devBody'); body.innerHTML=html; body.hidden=false;
+    document.getElementById('devGate').hidden=true;
+  }
+  document.getElementById('devBtn').onclick=tryOpen;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter') tryOpen();});
+})();
 </script>
 </body>
 </html>

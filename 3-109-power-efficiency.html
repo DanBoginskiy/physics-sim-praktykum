@@ -46,6 +46,19 @@ ol.steps{padding-left:22px;font-size:14px}ol.steps li{margin-bottom:8px}
 .chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
 @media(max-width:900px){.duo{grid-template-columns:1fr}}
 </style>
+<style>
+.dev h3{font:600 14px system-ui;color:#b8431a;margin-bottom:6px}
+.dev p{font-size:13.5px;color:var(--sec)}
+.intg{font-family:Georgia,serif;font-size:22px;margin:10px 0 12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.intg .lim{display:inline-flex;flex-direction:column;align-items:center;line-height:1}
+.intg .lim span{font-size:34px;line-height:.9}.intg .lim sup,.intg .lim sub{font-size:13px}
+.intg .fr{display:inline-flex;flex-direction:column;align-items:center;font-size:18px}
+.intg .fr span:first-child{border-bottom:1.5px solid var(--ink);padding:0 4px}
+.gate{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.gate input{font:14px system-ui;padding:6px 10px;border:1px solid var(--axis);border-radius:8px;width:220px}
+#devMsg{font-size:13px}#devMsg.no{color:#c81e1e}#devMsg.ok{color:#0d7a55}
+#devBody[hidden]{display:none}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -100,18 +113,17 @@ ol.steps{padding-left:22px;font-size:14px}ol.steps li{margin-bottom:8px}
   </ol>
 </div>
 
-<details class="dev">
-  <summary>Для розробника: у цій симуляції є навмисні похибки — знайди й виправ</summary>
-  <ol>
-    <li>Подивись на вершину синьої параболи на графіку й на число «P_max» під схемою. Вони мають збігатися. Чи збігаються?
-      <details><summary>де шукати</summary>Функція <code>nums()</code>, рядок, де рахується <code>Pmax</code>. Виведи максимум сам: похідна від ℰI − I²r.</details></li>
-    <li>Протягни реостат до самого лівого краю. Який опір показує повзунок? Що стало з потужністю й ККД? Чи буває таке з реальним реостатом?
-      <details><summary>де шукати</summary>Межі <code>min</code>/<code>max</code> у HTML-повзунка <code>sR</code>. А ще подумай, чи має графік узагалі продовжуватись за I = ℰ/r.</details></li>
-    <li>На подумати: при якому R ККД дорівнює 90 %? Яка тоді потужність? Чому в енергетиці працюють далеко від максимуму потужності?</li>
-  </ol>
-</details>
+<section class="dev" id="dev">
+  <h3>Для розробника: у цій симуляції є навмисні похибки</h3>
+  <p>Підказки зашифровано. Щоб їх відкрити, обчисли інтеграл — методом заміни змінної або внесенням під знак диференціала —
+  і введи відповідь (число з точністю до сотих або точний вираз, напр. <code>ln(2)</code>, <code>1/3</code>).</p>
+  <div class="intg"><span class="lim"><sup>1</sup><span>∫</span><sub>0</sub></span> <span class="fr"><span>2<i>x</i></span><span>1 + <i>x</i>²</span></span> d<i>x</i> = ?</div>
+  <div class="gate" id="devGate"><input id="devIn" placeholder="відповідь" autocomplete="off"><button class="ibtn" id="devBtn">відкрити підказки</button></div>
+  <p id="devMsg"></p>
+  <div id="devBody" hidden></div>
+</section>
 </div>
-
+<script id="devdata" type="application/json">{"c": "LFlhGqVkBFB9hOT2djOi15uDFRc+VeqVp6b43AC8diFuBbLYk3N+Yxp6NkZZPyzKAptjMbUKHs/49GQXajEpt2pFnWPANdT5vnt2ZcGO9+OM2uQLct7fj+CTXuvf9EhFId0a4fbkkQG6VKRLfMQBMLO+SxjOP8fMdU8qEIlBqP+l1IL8+00K2GCf/NBayaKEnr0fe5UYpTYNcvwr0XE2j9PqqgCS24PBSA4B82DLkzjAOG4/25gQsP+H61NNGz3ZrAyIyeCq8GJP2i5pFYNqMxz1fxR9HE5hc1hIyx8IDEt+8JW0GpVx60BfK11XfcfU7M6dWpWkGYwcbzf1sfCob6Nnu25q1jp/9PIjBviTHVgQZOpgkT57VrBp7J54QyQL7koPMSA9k7besX/9YXmruDVPF6XdFu7RtIeRSvFyCYzacdEkggeFRh6bPcJ/5vPMfoNjBDPvCjcaT9JAL8vO3I2M2rgNpMsWxKeTk1tXP//2wMo0BfrUZC7upfJ21WupCf+83Hhu18JYVG5VcU0u8APUNt27dRenGX/ROXg1gPXURfic3jKu0ErNZhSi58bP55y9FDbOaYYiZZG4X33cqF2PxNyQJv69YtNPrb3zKBkJiHcyiEqxWdokSWTasQYGx8N70UuBJndBmzofTnmZN1ctepMcOWnUgTU5Dbq8ry2ZGyXdpjIjwekJM/43rkNpzwcbesa/RNmVfzUwafKO1N1ohRJHzxQDUI44H+3oAYAUrN/MVU24uh0vLKaBK0yrVm7e/kO3FaD2QQyqmpgGDd4BD08V3X9YlId4o4wUeaXrOoQHBeW1eYNhorBq0cn7JRtap0ML7hbXvAdrMZX/1MZBXbDljtYzlE/vMO2Ef+HOWSitYX1zRYSeoXmbN1wiSxgfjW4HYVnhgdSrIHgokw6l8+yqUIVHXwjqTeCXjEE4twqVPBDrD0aLhhC/ljwiMAtZpVdhrPUJuxgWJqXjLGHug5NRj1ynSFkgH4Z29Yk3lrMG3112va2E9YvxC+6Br/NEfxvoRftzMWZ5gX92EoXLA8lGVOSr6RIOfbkK+lWBxZ5RB5yrM1aU67q5GO+SoF53DIXnuoWCqX/LnaZ88wyDhn3mFMz7vKO6hso64OTuV6giDc7RGPQZrTFXjmejoUzV0QMVx0VkcDgzqimMxcqDWEEiAQLKYfFgEMsZdG7zwuoQ7WL7Y9oJNx1doh5KR7uEil+2ZdKN8+SPdNIqbrHwGz7/iXBptIibW/Q4DxB1Kow4IzuPUnWytkX6XtGZDhWk0STkMYaMFNIHBo2Cf+944M4JBf12fYVCYv0V8fC03Sxkht++xrfiaoL5WAmTRF+gPGULjH8N3WKT4BDPaGn3iuIyqa86Sj+usAwFGslRJJVuHwE5MErYmb/hEkAzgKXVEMlKQquC5e8sIx6SGECASvJgYTkjltsDp2xZW1hLyZDeuIq3VYpOlKRK/RVLGxDF1Ae6uCr6FiaO5QAOu/6vnneER+q73bb/CHyjS+8ZWsxoNgwzO9yl5EjNAWpFAYWNYL3Zcil+yLHisdk2D5EtvYB1gk5YEoei4EV3V177EyMMqWgxUgfZduux/kU=", "h": 3147871143}</script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -251,6 +263,37 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 sync(); requestAnimationFrame(loop);
+
+/* ---------- замок на підказках: ключ — значення інтеграла ---------- */
+(function(){
+  const D=JSON.parse(document.getElementById('devdata').textContent);
+  const fnv=s=>{let h=0x811c9dc5; for(const b of new TextEncoder().encode(s)){h^=b; h=Math.imul(h,0x01000193)>>>0;} return h>>>0;};
+  function stream(seed,n){let a=seed>>>0; const o=new Uint8Array(n);
+    for(let i=0;i<n;i++){a=(a+0x6D2B79F5)>>>0; let t=Math.imul(a^(a>>>15),1|a)>>>0;
+      t=(((t+(Math.imul(t^(t>>>7),61|t)>>>0))>>>0)^t)>>>0; o[i]=Math.floor(((t^(t>>>14))>>>0)/4294967296*256);} return o;}
+  /* відповідь можна ввести числом (0,69) або виразом: ln(2), 1/3, (e-1)/2, sqrt(2), pi */
+  function evalAns(s){
+    s=s.trim().toLowerCase().replace(/,/g,'.').replace(/π/g,'pi').replace(/√/g,'sqrt').replace(/\^/g,'**').replace(/·|×/g,'*');
+    if(!/^[0-9+\-*/().\s]*(?:(?:ln|log|sqrt|pi|e)[0-9+\-*/().\s]*)*$/.test(s)) return NaN;
+    s=s.replace(/\bln\b|\blog\b/g,'Math.log').replace(/\bsqrt\b/g,'Math.sqrt').replace(/\bpi\b/g,'Math.PI').replace(/\be\b/g,'Math.E');
+    try{return Number(Function('"use strict";return ('+s+')')());}catch(e){return NaN;}
+  }
+  const msg=document.getElementById('devMsg'), inp=document.getElementById('devIn');
+  function tryOpen(){
+    const v=evalAns(inp.value);
+    if(!isFinite(v)){msg.className='no'; msg.textContent='не розумію запис — введи число або вираз, напр. 0,69 чи ln(2)'; return;}
+    const key=v.toFixed(2);
+    const ct=Uint8Array.from(atob(D.c),c=>c.charCodeAt(0)), ks=stream(fnv('k:'+key),ct.length);
+    const pt=ct.map((x,i)=>x^ks[i]);
+    let html=''; try{html=new TextDecoder('utf-8',{fatal:true}).decode(pt);}catch(e){}
+    if(fnv('chk:'+html)!==D.h){msg.className='no'; msg.textContent='не збігається. Перевір заміну й не забудь перерахувати межі інтегрування.'; return;}
+    msg.className='ok'; msg.textContent='правильно! Підказки відкрито.';
+    const body=document.getElementById('devBody'); body.innerHTML=html; body.hidden=false;
+    document.getElementById('devGate').hidden=true;
+  }
+  document.getElementById('devBtn').onclick=tryOpen;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter') tryOpen();});
+})();
 </script>
 </body>
 </html>
