@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Задача 3.31 · електрон під кутом</title>
+<style>
+:root{--paper:#f9f9f7;--card:#fcfcfb;--ink:#0b0b0b;--sec:#52514e;--mut:#898781;--grid:#e1e0d9;--axis:#c3c2b7;
+  --line:rgba(11,11,11,.10);--k1:#2a78d6;--k2:#eb6834;--k3:#1baf7a;--want:#c81e1e}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:min(1400px,96vw);margin:0 auto;padding:18px clamp(12px,2vw,26px) 40px}
+h1{font-family:Georgia,serif;font-weight:600;font-size:21px;margin-bottom:12px}
+h1 small{color:var(--sec);font-weight:400;font-size:14px;margin-left:10px}
+.cond{font-size:14px;border-left:3px solid var(--k1);background:var(--card);border-radius:0 8px 8px 0;padding:11px 14px;margin:0 0 12px}
+.cond b{font-weight:600}.want{color:var(--want)!important;font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.panel h3{font:600 13px/1 system-ui;color:var(--sec);margin-bottom:10px}
+canvas{display:block;width:100%}
+#scene{aspect-ratio:16/8;min-height:240px;max-height:72vh}
+var{font-family:Georgia,serif;font-style:italic}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ibtn{appearance:none;border:1px solid var(--line);background:#fff;border-radius:8px;min-width:34px;height:32px;padding:0 10px;cursor:pointer;font:600 12.5px system-ui;color:var(--ink)}
+.ibtn:hover{border-color:var(--axis)}
+.chk{display:inline-flex;gap:5px;align-items:center;font-size:12.5px;color:var(--sec)}
+.numrow{display:flex;flex-wrap:wrap;gap:5px 16px;margin-top:8px;padding-top:8px;border-top:1px solid var(--grid);font-size:13px;font-variant-numeric:tabular-nums}
+.numrow i{color:var(--mut);font-style:normal}.numrow b{font-weight:600}
+.sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 22px}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.sl span{font-size:13px;color:var(--sec)}.sl output{font-size:13px;font-variant-numeric:tabular-nums}
+.sl input{grid-column:1/3;accent-color:var(--ink)}
+ol.steps{padding-left:22px;font-size:14px}ol.steps li{margin-bottom:8px}
+.f{display:block;font-family:Georgia,serif;font-size:15px;margin-top:3px}
+.dev{border:1px dashed var(--k2);border-radius:10px;padding:12px 16px;background:#fff8f3;margin-bottom:14px}
+.dev summary{cursor:pointer;font-weight:600;color:#b8431a}
+.dev ol{padding-left:22px;margin-top:8px;font-size:13.5px}.dev li{margin-bottom:6px}
+.dev details{margin:4px 0 0 4px}.dev details summary{font-weight:500;color:var(--sec);font-size:13px}
+@media(max-width:800px){.sliders{grid-template-columns:1fr}#scene{aspect-ratio:auto;height:62vw;min-height:250px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Електрон під кутом до пластин<small>симуляція · задача 3.31</small></h1>
+<p class="cond">Відстань між пластинами плоского конденсатора <b>16 мм</b>, довжина пластин — <b>3 см</b>.
+У конденсатор влітає електрон під кутом <b>15°</b> до пластин із швидкістю <b>1 Мм/с</b>.
+При якій <b class="want">мінімальній напрузі</b> на конденсаторі електрон не зможе вилетіти з нього?</p>
+
+<div class="panel">
+  <div class="toolbar">
+    <button class="ibtn" id="play">❚❚</button>
+    <button class="ibtn" id="restart">↺ заново</button>
+    <button class="ibtn" id="setMin">поставити U = U<sub>min</sub></button>
+    <label class="chk"><input type="checkbox" id="cStrobe" checked>точки кроків інтегрування</label>
+  </div>
+  <canvas id="scene"></canvas>
+  <div class="numrow" id="num"></div>
+</div>
+
+<div class="panel">
+  <h3>Параметри</h3>
+  <div class="sliders">
+    <label class="sl"><span>напруга <var>U</var></span><output id="oU"></output><input type="range" id="sU" min="0" max="4" step="0.01" value="1"></label>
+    <label class="sl"><span>кут влітання α</span><output id="oA"></output><input type="range" id="sA" min="5" max="40" step="0.5" value="15"></label>
+    <label class="sl"><span>швидкість <var>v</var><sub>0</sub></span><output id="oV"></output><input type="range" id="sV" min="0.5" max="2" step="0.05" value="1"></label>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Розв'язання</h3>
+  <ol class="steps">
+    <li>Електрон влітає біля краю пластини «+». Поле <var>E</var> = <var>U</var>/<var>d</var> тягне його назад до цієї пластини
+      з прискоренням <span class="f"><var>a</var> = <var>eU</var> / (<var>m d</var>).</span></li>
+    <li>Це «кидок під кутом до горизонту» з <var>g</var> → <var>a</var>. Дальність польоту
+      <span class="f"><var>s</var> = <var>v</var>₀² sin 2α / <var>a</var>.</span></li>
+    <li>Електрон не вилетить, якщо <var>s</var> ≤ <var>L</var>:
+      <span class="f"><var>U</var><sub>min</sub> = <var>m v</var>₀² <var>d</var> sin 2α / (<var>e L</var>) ≈ 1,5 В.</span></li>
+    <li>Перевірка: найбільша висота <var>h</var> = <var>v</var>₀² sin²α / (2<var>a</var>) ≈ 2 мм &lt; 16 мм — до другої пластини він не дістає.</li>
+  </ol>
+</div>
+
+<details class="dev">
+  <summary>Для розробника: у цій симуляції є навмисні похибки — знайди й виправ</summary>
+  <ol>
+    <li>Натисни «поставити U = U<sub>min</sub>». За умовою електрон має ледь-ледь не вилетіти, а що бачиш на сцені? Порівняй число U<sub>min</sub> під сценою з відповіддю в розв'язанні.
+      <details><summary>де шукати</summary>Функція <code>uMin()</code>. Звір формулу з кроком 3 розв'язання символ за символом.</details></li>
+    <li>Коли виправиш формулу, постав U трохи <em>більше</em> за U<sub>min</sub> — скажімо, +0,05 В. Чи падає електрон на пластину? Увімкни «точки кроків інтегрування» й придивися до форми траєкторії.
+      <details><summary>де шукати</summary>Функція <code>simulate()</code>: який крок <code>dt</code>, і швидкість з якого моменту (старого чи нового) використовується для оновлення координати? Спробуй зменшити крок у 10–100 разів і подивись, як зсувається точка падіння.</details></li>
+    <li>Запитання на подумати: де саме має влітати електрон, щоб відповідь 1,5 В мала сенс? А якби він влітав посередині?</li>
+  </ol>
+</details>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=(n,d=1)=>(+n).toFixed(d).replace('.',',').replace('-','−');
+const CLR={k1:'#2a78d6',k2:'#eb6834',k3:'#1baf7a',want:'#c81e1e',ink:'#0b0b0b',sec:'#52514e',mut:'#898781',grid:'#e1e0d9',axis:'#c3c2b7'};
+const QE=1.602176634e-19, ME=9.1093837015e-31;
+const D=0.016, L=0.03;                    // зазор і довжина пластин, м
+
+const S={U:1, a:15, v:1, play:true, f:0, strobe:true};
+let SIM=null;
+
+/* мінімальна напруга, за якої електрон не вилітає */
+function uMin(){
+  const al=S.a*Math.PI/180, v0=S.v*1e6;
+  return ME*v0*v0*D*Math.sin(al)/(QE*L);
+}
+
+/* траєкторія: інтегруємо рівняння руху крок за кроком */
+function simulate(){
+  const al=S.a*Math.PI/180, v0=S.v*1e6;
+  const acc=QE*S.U/(ME*D);                // прискорення до нижньої пластини «+»
+  const T=L/(v0*Math.cos(al));            // час прольоту без поля — природний масштаб
+  const dt=T/14;
+  let x=0,y=0,vx=v0*Math.cos(al),vy=v0*Math.sin(al),t=0;
+  const pts=[[x,y,t]]; let end='out';
+  for(let i=0;i<20000;i++){
+    x+=vx*dt; y+=vy*dt;
+    vy-=acc*dt; t+=dt;
+    if(y<=0){end='low'; pts.push([x,0,t]); break;}
+    if(y>=D){end='up'; pts.push([x,D,t]); break;}
+    if(x>=L){end='out'; pts.push([x,y,t]); break;}
+    pts.push([x,y,t]);
+  }
+  /* трохи прольоту після вильоту — щоб було видно, що він вилетів */
+  if(end==='out'){ for(let k=0;k<6;k++){x+=vx*dt; y+=vy*dt; t+=dt; pts.push([x,y,t]);} }
+  return {pts,end,acc};
+}
+
+function ctx(id){
+  const c=$(id), r=c.getBoundingClientRect(), d=devicePixelRatio||1;
+  if(r.width<2) return null;
+  const W=Math.round(r.width*d),H=Math.round(r.height*d);
+  if(c.width!==W||c.height!==H){c.width=W;c.height=H;}
+  const g=c.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,r.width,r.height);
+  return {g,w:r.width,h:r.height};
+}
+function arrow(g,x1,y1,x2,y2,col,w=2,dash){
+  const Ln=Math.hypot(x2-x1,y2-y1); if(Ln<2) return;
+  const a=Math.atan2(y2-y1,x2-x1),hd=Math.min(7+w*1.3,Ln*.6);
+  g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x2-Math.cos(a)*hd*.7,y2-Math.sin(a)*hd*.7);g.stroke();g.setLineDash([]);
+  g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-hd*Math.cos(a-.42),y2-hd*Math.sin(a-.42));g.lineTo(x2-hd*Math.cos(a+.42),y2-hd*Math.sin(a+.42));g.fill();
+}
+function txt(g,s,x,y,o={}){
+  g.font=(o.it?'italic ':'')+(o.bold?'600 ':'')+(o.size||12)+'px '+(o.serif?'Georgia,serif':'system-ui,sans-serif');
+  g.fillStyle=o.color||CLR.ink;g.textAlign=o.align||'left';g.textBaseline='middle';g.fillText(s,x,y);
+}
+
+function draw(){
+  const b=ctx('scene'); if(!b) return;
+  const {g,w,h}=b;
+  const X0=-0.006,X1=L+0.014,Y0=-0.003,Y1=D+0.003;
+  const sc=Math.min((w-30)/(X1-X0),(h-40)/(Y1-Y0));
+  const ox=(w-(X1-X0)*sc)/2-X0*sc, oy=(h+(Y1-Y0)*sc)/2+Y0*sc;
+  const SX=x=>ox+x*sc, SY=y=>oy-y*sc;
+  /* поле */
+  g.fillStyle='rgba(27,175,122,.06)'; g.fillRect(SX(0),SY(D),L*sc,D*sc);
+  for(let i=0;i<7;i++){const x=SX(L*(i+.5)/7); g.globalAlpha=.3; arrow(g,x,SY(0)-4,x,SY(D)+4,CLR.k3,1.2); g.globalAlpha=1;}
+  txt(g,'E',SX(L*0.5/7)+8,SY(D*0.75),{color:'#0d7a55',size:14,bold:true,it:true,serif:true});
+  /* пластини: нижня «+», верхня «−» */
+  g.fillStyle='#d9d7cf'; g.fillRect(SX(0),SY(0),L*sc,7); g.fillRect(SX(0),SY(D)-7,L*sc,7);
+  for(let i=0;i<10;i++){const x=SX(L*(i+.5)/10);
+    txt(g,'+',x,SY(0)+15,{color:CLR.want,bold:true,align:'center'});
+    txt(g,'−',x,SY(D)-15,{color:CLR.k1,bold:true,align:'center'});}
+  /* траєкторія до поточного моменту */
+  const P=SIM.pts, tEnd=P[P.length-1][2], tNow=S.f*tEnd;
+  let k=0; while(k<P.length-1&&P[k+1][2]<=tNow) k++;
+  g.strokeStyle=CLR.k1; g.lineWidth=2.2; g.beginPath();
+  for(let i=0;i<=k;i++){const px=SX(P[i][0]),py=SY(P[i][1]); i?g.lineTo(px,py):g.moveTo(px,py);}
+  g.stroke();
+  if(S.strobe) for(let i=0;i<=k;i++){g.beginPath();g.arc(SX(P[i][0]),SY(P[i][1]),3,0,7);g.fillStyle='#fff';g.fill();g.strokeStyle=CLR.k1;g.lineWidth=1.3;g.stroke();}
+  /* кут влітання */
+  const al=S.a*Math.PI/180;
+  g.strokeStyle=CLR.mut; g.lineWidth=1; g.setLineDash([3,3]);
+  g.beginPath(); g.moveTo(SX(0),SY(0)); g.lineTo(SX(0.009),SY(0)); g.stroke(); g.setLineDash([]);
+  g.beginPath(); g.arc(SX(0),SY(0),38,-al,0); g.stroke();
+  txt(g,'α',SX(0)+44,SY(0)-8,{color:CLR.sec,size:13,it:true,serif:true});
+  /* електрон і сила */
+  const e=P[k], ex=SX(e[0]), ey=SY(e[1]);
+  if(e[0]>=0&&e[0]<=L&&SIM.acc>0) {arrow(g,ex,ey,ex,ey+Math.min(50,14+SIM.acc/3e12*8),CLR.k3,2.4);
+    txt(g,'F',ex+7,ey+30,{color:'#0d7a55',bold:true,it:true,serif:true,size:13});}
+  g.beginPath(); g.arc(ex,ey,6.5,0,7); g.fillStyle=CLR.k1; g.fill(); g.strokeStyle='#fff'; g.lineWidth=2; g.stroke();
+  /* розміри */
+  txt(g,'L',SX(L/2),SY(0)+32,{color:CLR.sec,it:true,serif:true,size:14,align:'center'});
+  txt(g,'d',SX(L)+14,SY(D/2),{color:CLR.sec,it:true,serif:true,size:14});
+  if(S.f>=1){
+    const msg=SIM.end==='low'?'упав на пластину «+»':(SIM.end==='up'?'ударився об пластину «−»':'вилетів з конденсатора');
+    txt(g,msg,SX(L)+10,SY(D)+18,{color:SIM.end==='out'?CLR.want:'#0d7a55',bold:true,size:13,align:'right'});
+  }
+}
+
+function nums(){
+  const al=S.a*Math.PI/180, v0=S.v*1e6, a=SIM.acc;
+  const hmax=a>0?(v0*Math.sin(al))**2/(2*a):Infinity;
+  const land=SIM.end==='low'?SIM.pts[SIM.pts.length-1][0]:null;
+  const c=(n,v,col)=>'<span><i>'+n+'</i> <b'+(col?' style="color:'+col+'"':'')+'>'+v+'</b></span>';
+  $('num').innerHTML=
+    c('U',fmt(S.U,2)+' В')+
+    c('U_min',fmt(uMin(),2)+' В',CLR.want)+
+    c('прискорення a',(a/1e12).toFixed(1).replace('.',',')+'·10¹² м/с²')+
+    c('найбільша висота',isFinite(hmax)?fmt(hmax*1000,2)+' мм':'—')+
+    c('точка падіння',land!=null?fmt(land*100,2)+' см':'—')+
+    c('результат',SIM.end==='out'?'вилітає':'не вилітає',SIM.end==='out'?CLR.want:'#0d7a55');
+}
+
+function sync(){
+  S.U=+$('sU').value; S.a=+$('sA').value; S.v=+$('sV').value;
+  $('oU').textContent=fmt(S.U,2)+' В'; $('oA').textContent=fmt(S.a,1)+'°'; $('oV').textContent=fmt(S.v,2)+' Мм/с';
+  SIM=simulate(); S.f=0; S.play=true; $('play').textContent='❚❚';
+}
+['sU','sA','sV'].forEach(id=>$(id).addEventListener('input',sync));
+$('setMin').onclick=()=>{$('sU').value=uMin().toFixed(2); sync();};
+$('restart').onclick=()=>{S.f=0;S.play=true;$('play').textContent='❚❚';};
+$('play').onclick=()=>{if(S.f>=1){S.f=0;S.play=true;} else S.play=!S.play; $('play').textContent=S.play?'❚❚':'▶';};
+$('cStrobe').onchange=e=>S.strobe=e.target.checked;
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  if(S.play){S.f=Math.min(1,S.f+dt/3); if(S.f>=1){S.play=false;$('play').textContent='↻';}}
+  try{draw(); nums();}catch(e){console.error(e);}
+  requestAnimationFrame(loop);
+}
+sync(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

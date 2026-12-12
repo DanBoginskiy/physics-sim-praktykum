@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Задача 3.109 · потужність і ККД джерела</title>
+<style>
+:root{--paper:#f9f9f7;--card:#fcfcfb;--ink:#0b0b0b;--sec:#52514e;--mut:#898781;--grid:#e1e0d9;--axis:#c3c2b7;
+  --line:rgba(11,11,11,.10);--k1:#2a78d6;--k2:#eb6834;--k3:#1baf7a;--want:#c81e1e}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:min(1400px,96vw);margin:0 auto;padding:18px clamp(12px,2vw,26px) 40px}
+h1{font-family:Georgia,serif;font-weight:600;font-size:21px;margin-bottom:12px}
+h1 small{color:var(--sec);font-weight:400;font-size:14px;margin-left:10px}
+.cond{font-size:14px;border-left:3px solid var(--k1);background:var(--card);border-radius:0 8px 8px 0;padding:11px 14px;margin:0 0 12px}
+.cond b{font-weight:600}.want{color:var(--want)!important;font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.panel h3{font:600 13px/1 system-ui;color:var(--sec);margin-bottom:10px}
+canvas{display:block;width:100%}
+#scene{aspect-ratio:16/8;min-height:240px;max-height:72vh}
+var{font-family:Georgia,serif;font-style:italic}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ibtn{appearance:none;border:1px solid var(--line);background:#fff;border-radius:8px;min-width:34px;height:32px;padding:0 10px;cursor:pointer;font:600 12.5px system-ui;color:var(--ink)}
+.ibtn:hover{border-color:var(--axis)}
+.chk{display:inline-flex;gap:5px;align-items:center;font-size:12.5px;color:var(--sec)}
+.numrow{display:flex;flex-wrap:wrap;gap:5px 16px;margin-top:8px;padding-top:8px;border-top:1px solid var(--grid);font-size:13px;font-variant-numeric:tabular-nums}
+.numrow i{color:var(--mut);font-style:normal}.numrow b{font-weight:600}
+.sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 22px}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.sl span{font-size:13px;color:var(--sec)}.sl output{font-size:13px;font-variant-numeric:tabular-nums}
+.sl input{grid-column:1/3;accent-color:var(--ink)}
+ol.steps{padding-left:22px;font-size:14px}ol.steps li{margin-bottom:8px}
+.f{display:block;font-family:Georgia,serif;font-size:15px;margin-top:3px}
+.dev{border:1px dashed var(--k2);border-radius:10px;padding:12px 16px;background:#fff8f3;margin-bottom:14px}
+.dev summary{cursor:pointer;font-weight:600;color:#b8431a}
+.dev ol{padding-left:22px;margin-top:8px;font-size:13.5px}.dev li{margin-bottom:6px}
+.dev details{margin:4px 0 0 4px}.dev details summary{font-weight:500;color:var(--sec);font-size:13px}
+@media(max-width:800px){.sliders{grid-template-columns:1fr}#scene{aspect-ratio:auto;height:62vw;min-height:250px}}
+</style>
+<style>
+#circ{aspect-ratio:16/7;min-height:220px;max-height:60vh}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}.duo>*{min-width:0}
+.duo canvas{height:clamp(220px,32vh,340px)}
+.duo h4{font:600 12px system-ui;color:var(--sec);margin-bottom:6px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sec);margin-bottom:4px}
+.chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+@media(max-width:900px){.duo{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Потужність і ККД джерела<small>симуляція · задача 3.109</small></h1>
+<p class="cond">Побудуйте графіки залежностей потужності у зовнішньому колі та ККД батареї з ЕРС <b>12 В</b> і внутрішнім
+опором <b>2 Ом</b> від сили струму. Який <b class="want">струм відповідає рівності нулю потужності</b> у зовнішньому колі?
+При якій силі струму потужність у зовнішньому колі <b class="want">максимальна</b>? <b class="want">Чому дорівнює</b> ця максимальна потужність?</p>
+
+<div class="panel">
+  <h3>Коло: батарея (ℰ, r) і реостат R — тягни повзунок реостата нижче</h3>
+  <canvas id="circ"></canvas>
+  <div class="numrow" id="num"></div>
+</div>
+
+<div class="panel">
+  <div class="duo">
+    <div>
+      <h4>потужність від сили струму</h4>
+      <div class="legend">
+        <span><span class="chip" style="background:var(--k1)"></span>у зовнішньому колі P = ℰI − I²r</span>
+        <span><span class="chip" style="background:var(--k2)"></span>на внутрішньому опорі I²r</span>
+        <span><span class="chip" style="background:var(--axis)"></span>повна ℰI</span>
+      </div>
+      <canvas id="cP"></canvas>
+    </div>
+    <div>
+      <h4>ККД від сили струму</h4>
+      <div class="legend"><span><span class="chip" style="background:var(--k3)"></span>η = 1 − Ir/ℰ</span></div>
+      <canvas id="cE"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Параметри</h3>
+  <div class="sliders">
+    <label class="sl"><span>опір реостата <var>R</var></span><output id="oR"></output><input type="range" id="sR" min="-1" max="20" step="0.1" value="6"></label>
+    <label class="sl"><span>ЕРС ℰ</span><output id="oE"></output><input type="range" id="sE" min="2" max="24" step="0.5" value="12"></label>
+    <label class="sl"><span>внутрішній опір <var>r</var></span><output id="or"></output><input type="range" id="sr" min="0.5" max="6" step="0.1" value="2"></label>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Розв'язання</h3>
+  <ol class="steps">
+    <li>Закон Ома для повного кола: <var>I</var> = ℰ/(<var>R</var> + <var>r</var>). Потужність у зовнішньому колі через струм:
+      <span class="f"><var>P</var>(<var>I</var>) = ℰ<var>I</var> − <var>I</var>²<var>r</var> — парабола гілками вниз.</span></li>
+    <li><var>P</var> = 0 при <var>I</var> = 0 (коло розімкнене) і при <var>I</var> = ℰ/<var>r</var> = 6 А (коротке замикання, <var>R</var> = 0).</li>
+    <li>Вершина параболи посередині між нулями:
+      <span class="f"><var>I</var> = ℰ/(2<var>r</var>) = 3 А, &nbsp; <var>P</var><sub>max</sub> = ℰ²/(4<var>r</var>) = 18 Вт, &nbsp; тоді <var>R</var> = <var>r</var>.</span></li>
+    <li>ККД: <span class="f">η = <var>U</var>/ℰ = 1 − <var>I r</var>/ℰ — спадає лінійно від 1 до 0; у точці максимуму потужності η = 50 %.</span></li>
+  </ol>
+</div>
+
+<details class="dev">
+  <summary>Для розробника: у цій симуляції є навмисні похибки — знайди й виправ</summary>
+  <ol>
+    <li>Подивись на вершину синьої параболи на графіку й на число «P_max» під схемою. Вони мають збігатися. Чи збігаються?
+      <details><summary>де шукати</summary>Функція <code>nums()</code>, рядок, де рахується <code>Pmax</code>. Виведи максимум сам: похідна від ℰI − I²r.</details></li>
+    <li>Протягни реостат до самого лівого краю. Який опір показує повзунок? Що стало з потужністю й ККД? Чи буває таке з реальним реостатом?
+      <details><summary>де шукати</summary>Межі <code>min</code>/<code>max</code> у HTML-повзунка <code>sR</code>. А ще подумай, чи має графік узагалі продовжуватись за I = ℰ/r.</details></li>
+    <li>На подумати: при якому R ККД дорівнює 90 %? Яка тоді потужність? Чому в енергетиці працюють далеко від максимуму потужності?</li>
+  </ol>
+</details>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=(n,d=1)=>(+n).toFixed(d).replace('.',',').replace('-','−');
+const CLR={k1:'#2a78d6',k2:'#eb6834',k3:'#1baf7a',want:'#c81e1e',ink:'#0b0b0b',sec:'#52514e',mut:'#898781',grid:'#e1e0d9',axis:'#c3c2b7'};
+function ctx(id){
+  const c=$(id), r=c.getBoundingClientRect(), d=devicePixelRatio||1;
+  if(r.width<2) return null;
+  const W=Math.round(r.width*d),H=Math.round(r.height*d);
+  if(c.width!==W||c.height!==H){c.width=W;c.height=H;}
+  const g=c.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,r.width,r.height);
+  return {g,w:r.width,h:r.height};
+}
+function arrow(g,x1,y1,x2,y2,col,w=2,dash){
+  const Ln=Math.hypot(x2-x1,y2-y1); if(!(Ln>=2)) return;
+  const a=Math.atan2(y2-y1,x2-x1),hd=Math.min(7+w*1.3,Ln*.6);
+  g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x2-Math.cos(a)*hd*.7,y2-Math.sin(a)*hd*.7);g.stroke();g.setLineDash([]);
+  g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-hd*Math.cos(a-.42),y2-hd*Math.sin(a-.42));g.lineTo(x2-hd*Math.cos(a+.42),y2-hd*Math.sin(a+.42));g.fill();
+}
+function txt(g,s,x,y,o={}){
+  g.font=(o.it?'italic ':'')+(o.bold?'600 ':'')+(o.size||12)+'px '+(o.serif?'Georgia,serif':'system-ui,sans-serif');
+  g.fillStyle=o.color||CLR.ink;g.textAlign=o.align||'left';g.textBaseline='middle';g.fillText(s,x,y);
+}
+const cell=(n,v,col)=>'<span><i>'+n+'</i> <b'+(col?' style="color:'+col+'"':'')+'>'+v+'</b></span>';
+/* простий графік: осі без чисел на полотні, криві, маркер */
+function plot(id,o){
+  const b=ctx(id); if(!b) return null;
+  const {g,w,h}=b, Lm=40,R=16,T=18,B=30, pw=w-Lm-R, ph=h-T-B;
+  const X=x=>Lm+(x-o.x0)/(o.x1-o.x0)*pw, Y=y=>T+(o.y1-y)/(o.y1-o.y0)*ph;
+  g.strokeStyle=CLR.grid; g.lineWidth=1;
+  for(let i=1;i<5;i++){const xx=Lm+pw*i/5; g.beginPath(); g.moveTo(xx,T); g.lineTo(xx,T+ph); g.stroke();}
+  for(let i=1;i<4;i++){const yy=T+ph*i/4; g.beginPath(); g.moveTo(Lm,yy); g.lineTo(Lm+pw,yy); g.stroke();}
+  g.strokeStyle=CLR.axis; g.lineWidth=1.4;
+  const yz=Math.min(T+ph,Math.max(T,Y(0)));
+  g.beginPath(); g.moveTo(Lm,yz); g.lineTo(Lm+pw,yz); g.moveTo(Lm,T+ph); g.lineTo(Lm,T); g.stroke();
+  txt(g,o.yl||'',Lm+6,T-6,{color:CLR.sec,size:12,bold:true});
+  txt(g,o.xl||'',Lm+pw,T+ph+18,{color:CLR.sec,size:12,bold:true,align:'right'});
+  (o.ticks||[]).forEach(t=>{ if(t.y!=null) txt(g,t.s,Lm-5,Y(t.y),{color:CLR.mut,size:11,align:'right'});
+                              if(t.x!=null) txt(g,t.s,X(t.x),T+ph+12,{color:CLR.mut,size:11,align:'center'}); });
+  g.save(); g.beginPath(); g.rect(Lm,T,pw,ph); g.clip();
+  for(const s of o.series){
+    g.strokeStyle=s.c; g.lineWidth=s.w||2.2; g.setLineDash(s.dash||[]); g.beginPath();
+    s.pts.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]))); g.stroke(); g.setLineDash([]);
+  }
+  for(const m of (o.marks||[])){g.beginPath(); g.arc(X(m[0]),Y(m[1]),m[3]||5,0,7); g.fillStyle=m[2]; g.fill(); g.strokeStyle='#fff'; g.lineWidth=1.5; g.stroke();}
+  g.restore();
+  return {g,X,Y};
+}
+
+const S={R:6, E:12, r:2, ph:0};
+
+function state(){
+  const I=S.E/(S.R+S.r);
+  return {I, P:I*I*S.R, Pr:I*I*S.r, Pt:S.E*I, eta:S.R/(S.R+S.r), U:I*S.R};
+}
+
+/* схема: батарея ліворуч, реостат праворуч, рух зарядів ∝ I */
+function drawCircuit(st){
+  const b=ctx('circ'); if(!b) return;
+  const {g,w,h}=b;
+  const x0=Math.max(40,w*0.12), x1=w-Math.max(40,w*0.12), y0=h*0.18, y1=h*0.74;
+  /* дроти */
+  g.strokeStyle=CLR.sec; g.lineWidth=2.5;
+  g.beginPath(); g.rect(x0,y0,x1-x0,y1-y0); g.stroke();
+  /* батарея з внутрішнім опором (пунктирна рамка) */
+  const bx=x0, by=(y0+y1)/2;
+  g.fillStyle='#fcfcfb'; g.fillRect(bx-26,by-48,52,96);
+  g.strokeStyle=CLR.mut; g.setLineDash([4,3]); g.lineWidth=1; g.strokeRect(bx-26,by-48,52,96); g.setLineDash([]);
+  g.strokeStyle=CLR.ink; g.lineWidth=3;
+  g.beginPath(); g.moveTo(bx-14,by-26); g.lineTo(bx+14,by-26); g.stroke();
+  g.lineWidth=6; g.beginPath(); g.moveTo(bx-7,by-16); g.lineTo(bx+7,by-16); g.stroke();
+  g.fillStyle='#fff'; g.strokeStyle=CLR.k2; g.lineWidth=2; g.fillRect(bx-8,by+2,16,30); g.strokeRect(bx-8,by+2,16,30);
+  txt(g,'ℰ',bx-34,by-20,{size:15,it:true,serif:true,bold:true,align:'right'});
+  txt(g,'r',bx-34,by+17,{size:15,it:true,serif:true,color:'#b8431a',align:'right'});
+  /* реостат: світиться пропорційно до P */
+  const rx=x1, rh=Math.min(120,(y1-y0)*0.7);
+  const glow=Math.max(0,Math.min(1,st.P/(S.E*S.E/(4*S.r))));
+  g.fillStyle=st.P>=0?`rgba(42,120,214,${0.12+0.5*glow})`:'rgba(200,30,30,.35)';
+  g.fillRect(rx-12,by-rh/2,24,rh); g.strokeStyle=CLR.k1; g.lineWidth=2; g.strokeRect(rx-12,by-rh/2,24,rh);
+  const fr=Math.max(0,Math.min(1,(S.R+1)/21));
+  const sy=by+rh/2-fr*rh;
+  arrow(g,rx+40,sy,rx+14,sy,CLR.ink,2);
+  txt(g,'R',rx+46,sy,{size:15,it:true,serif:true,bold:true,color:'#1c5cab'});
+  /* заряди, що біжать по колу */
+  const per=2*((x1-x0)+(y1-y0)), n=Math.round(per/34);
+  for(let i=0;i<n;i++){
+    let s=((i/n)*per+S.ph)%per; if(s<0) s+=per;
+    let x,y;
+    if(s<x1-x0){x=x0+s;y=y0;} else if((s-=x1-x0)<y1-y0){x=x1;y=y0+s;}
+    else if((s-=y1-y0)<x1-x0){x=x1-s;y=y1;} else {s-=x1-x0; x=x0; y=y1-s;}
+    if(Math.abs(x-x0)<30&&Math.abs(y-by)<50) continue;
+    if(Math.abs(x-x1)<16&&Math.abs(y-by)<rh/2) continue;
+    g.beginPath(); g.arc(x,y,3.2,0,7); g.fillStyle=CLR.k1; g.fill();
+  }
+  txt(g,'I',(x0+x1)/2,y0-14,{size:15,it:true,serif:true,bold:true,align:'center'});
+  arrow(g,(x0+x1)/2+12,y0-14,(x0+x1)/2+40,y0-14,CLR.ink,1.6);
+}
+
+function charts(st){
+  const Ik=S.E/S.r, Imax=Math.max(Ik*1.05,st.I*1.05);
+  const N=160, pP=[],pR=[],pT=[],pEta=[];
+  for(let i=0;i<=N;i++){const I=Imax*i/N; pP.push([I,S.E*I-I*I*S.r]); pR.push([I,I*I*S.r]); pT.push([I,S.E*I]); pEta.push([I,1-I*S.r/S.E]);}
+  const Pm=S.E*S.E/(4*S.r);
+  const yMin=Math.min(-Pm*0.15,st.P*1.1), yMax=Pm*2.1;
+  plot('cP',{x0:0,x1:Imax,y0:yMin,y1:yMax,xl:'I',yl:'P',
+    ticks:[{x:Ik/2,s:'ℰ/2r'},{x:Ik,s:'ℰ/r'},{y:Pm,s:'Pmax'}],
+    series:[{pts:pT,c:CLR.axis,w:1.5,dash:[5,4]},{pts:pR,c:CLR.k2,w:1.6},{pts:pP,c:CLR.k1}],
+    marks:[[st.I,st.P,CLR.k1,6]]});
+  plot('cE',{x0:0,x1:Imax,y0:Math.min(-0.1,st.eta-0.1),y1:1.1,xl:'I',yl:'η',
+    ticks:[{x:Ik/2,s:'ℰ/2r'},{x:Ik,s:'ℰ/r'},{y:1,s:'1'},{y:0.5,s:'0,5'}],
+    series:[{pts:pEta,c:CLR.k3}], marks:[[st.I,st.eta,CLR.k3,6]]});
+}
+
+function nums(st){
+  const Pmax=S.E*S.E/(2*S.r);
+  $('num').innerHTML=
+    cell('I',fmt(st.I,2)+' А')+cell('U на реостаті',fmt(st.U,2)+' В')+
+    cell('P у зовн. колі',fmt(st.P,2)+' Вт',CLR.k1)+cell('ККД η',fmt(st.eta*100,1)+' %','#0d7a55')+
+    cell('P = 0 при I',fmt(0,0)+' і '+fmt(S.E/S.r,1)+' А',CLR.want)+
+    cell('Pmax при I',fmt(S.E/(2*S.r),2)+' А',CLR.want)+
+    cell('Pmax',fmt(Pmax,1)+' Вт',CLR.want);
+}
+
+function sync(){
+  S.R=+$('sR').value; S.E=+$('sE').value; S.r=+$('sr').value;
+  $('oR').textContent=fmt(S.R,1)+' Ом'; $('oE').textContent=fmt(S.E,1)+' В'; $('or').textContent=fmt(S.r,1)+' Ом';
+}
+['sR','sE','sr'].forEach(id=>$(id).addEventListener('input',sync));
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  const st=state();
+  S.ph+=st.I*22*dt;
+  try{drawCircuit(st); charts(st); nums(st);}catch(e){console.error(e);}
+  requestAnimationFrame(loop);
+}
+sync(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

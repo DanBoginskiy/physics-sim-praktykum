@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Задача 3.159 · перемичка на похилих шинах</title>
+<style>
+:root{--paper:#f9f9f7;--card:#fcfcfb;--ink:#0b0b0b;--sec:#52514e;--mut:#898781;--grid:#e1e0d9;--axis:#c3c2b7;
+  --line:rgba(11,11,11,.10);--k1:#2a78d6;--k2:#eb6834;--k3:#1baf7a;--want:#c81e1e}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:min(1400px,96vw);margin:0 auto;padding:18px clamp(12px,2vw,26px) 40px}
+h1{font-family:Georgia,serif;font-weight:600;font-size:21px;margin-bottom:12px}
+h1 small{color:var(--sec);font-weight:400;font-size:14px;margin-left:10px}
+.cond{font-size:14px;border-left:3px solid var(--k1);background:var(--card);border-radius:0 8px 8px 0;padding:11px 14px;margin:0 0 12px}
+.cond b{font-weight:600}.want{color:var(--want)!important;font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.panel h3{font:600 13px/1 system-ui;color:var(--sec);margin-bottom:10px}
+canvas{display:block;width:100%}
+#scene{aspect-ratio:16/8;min-height:240px;max-height:72vh}
+var{font-family:Georgia,serif;font-style:italic}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ibtn{appearance:none;border:1px solid var(--line);background:#fff;border-radius:8px;min-width:34px;height:32px;padding:0 10px;cursor:pointer;font:600 12.5px system-ui;color:var(--ink)}
+.ibtn:hover{border-color:var(--axis)}
+.chk{display:inline-flex;gap:5px;align-items:center;font-size:12.5px;color:var(--sec)}
+.numrow{display:flex;flex-wrap:wrap;gap:5px 16px;margin-top:8px;padding-top:8px;border-top:1px solid var(--grid);font-size:13px;font-variant-numeric:tabular-nums}
+.numrow i{color:var(--mut);font-style:normal}.numrow b{font-weight:600}
+.sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 22px}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.sl span{font-size:13px;color:var(--sec)}.sl output{font-size:13px;font-variant-numeric:tabular-nums}
+.sl input{grid-column:1/3;accent-color:var(--ink)}
+ol.steps{padding-left:22px;font-size:14px}ol.steps li{margin-bottom:8px}
+.f{display:block;font-family:Georgia,serif;font-size:15px;margin-top:3px}
+.dev{border:1px dashed var(--k2);border-radius:10px;padding:12px 16px;background:#fff8f3;margin-bottom:14px}
+.dev summary{cursor:pointer;font-weight:600;color:#b8431a}
+.dev ol{padding-left:22px;margin-top:8px;font-size:13.5px}.dev li{margin-bottom:6px}
+.dev details{margin:4px 0 0 4px}.dev details summary{font-weight:500;color:var(--sec);font-size:13px}
+@media(max-width:800px){.sliders{grid-template-columns:1fr}#scene{aspect-ratio:auto;height:62vw;min-height:250px}}
+</style>
+<style>
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}.duo>*{min-width:0}
+.duo canvas{height:clamp(220px,30vh,320px)}
+.duo h4{font:600 12px system-ui;color:var(--sec);margin-bottom:6px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sec);margin-bottom:4px}
+.chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+@media(max-width:900px){.duo{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Перемичка на похилих шинах<small>симуляція · задача 3.159</small></h1>
+<p class="cond">По двох паралельних довгих шинах, відстань між якими <b>l = 10 см</b>, ковзає перетинка масою <b>m = 10 г</b>.
+Шини замкнені на кінці опором <b>R = 1 Ом</b>. Площина, в якій розташовані шини, утворює кут <b>α = 30°</b> з горизонтом.
+Перпендикулярно площині шин збуджено магнітне поле з індукцією <b>B = 1 Тл</b>. Яку <b class="want">усталену швидкість</b> має перетинка?
+Опором шин, перетинки і контактів, а також тертям знехтувати.</p>
+
+<div class="panel">
+  <div class="toolbar">
+    <button class="ibtn" id="play">❚❚</button>
+    <button class="ibtn" id="restart">↺ заново</button>
+  </div>
+  <canvas id="scene"></canvas>
+  <div class="numrow" id="num"></div>
+</div>
+
+<div class="panel">
+  <div class="duo">
+    <div>
+      <h4>швидкість від часу</h4>
+      <div class="legend"><span><span class="chip" style="background:var(--k1)"></span>v(t) із симуляції</span>
+        <span><span class="chip" style="background:var(--want)"></span>v усталена за формулою</span></div>
+      <canvas id="cV"></canvas>
+    </div>
+    <div>
+      <h4>баланс потужностей</h4>
+      <div class="legend"><span><span class="chip" style="background:var(--k2)"></span>сила тяжіння: mg sinα · v</span>
+        <span><span class="chip" style="background:var(--k3)"></span>тепло в резисторі: I²R</span></div>
+      <canvas id="cP"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Параметри</h3>
+  <div class="sliders">
+    <label class="sl"><span>кут α</span><output id="oA"></output><input type="range" id="sA" min="5" max="60" step="1" value="30"></label>
+    <label class="sl"><span>індукція <var>B</var></span><output id="oB"></output><input type="range" id="sB" min="0.3" max="2" step="0.05" value="1"></label>
+    <label class="sl"><span>опір <var>R</var></span><output id="oR"></output><input type="range" id="sR" min="0.2" max="3" step="0.1" value="1"></label>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Розв'язання</h3>
+  <ol class="steps">
+    <li>Перетинка рухається зі швидкістю <var>v</var> — в ній ЕРС індукції ℰ = <var>Blv</var>, у колі струм <var>I</var> = <var>Blv</var>/<var>R</var>.</li>
+    <li>На струм у полі діє сила Ампера проти руху: <span class="f"><var>F</var><sub>A</sub> = <var>IBl</var> = <var>B</var>²<var>l</var>²<var>v</var>/<var>R</var>.</span></li>
+    <li>Рівняння руху: <span class="f"><var>m</var> d<var>v</var>/d<var>t</var> = <var>mg</var> sin α − <var>B</var>²<var>l</var>²<var>v</var>/<var>R</var>.</span>
+      Швидкість росте, поки сили не зрівняються.</li>
+    <li>Усталена швидкість: <span class="f"><var>v</var> = <var>mgR</var> sin α / (<var>Bl</var>)² = 0,01·9,8·1·0,5 / 0,01 ≈ 4,9 ≈ 5 м/с.</span>
+      Час виходу на неї τ = <var>mR</var>/(<var>Bl</var>)² = 1 с. На усталеному режимі потужність тяжіння повністю йде в тепло: <var>mg</var> sin α · <var>v</var> = <var>I</var>²<var>R</var>.</li>
+  </ol>
+</div>
+
+<details class="dev">
+  <summary>Для розробника: у цій симуляції є навмисні похибки — знайди й виправ</summary>
+  <ol>
+    <li>Запусти симуляцію. Куди їде перетинка — вниз по схилу чи вгору? А куди мала б? Подивись на знак швидкості під сценою.
+      <details><summary>де шукати</summary>Функція <code>accel()</code>. Що <code>Math.sin</code> приймає — градуси чи радіани? Чому дорівнює sin 30, якщо 30 — це радіани?</details></li>
+    <li>Коли перетинка поїде вниз, порівняй плато синьої кривої з червоною лінією (формула). У скільки разів вони відрізняються? Чи сходиться баланс потужностей на правому графіку?
+      <details><summary>де шукати</summary>Знову <code>accel()</code>: сила Ампера. Перевір розмірність виразу: що має вийти в ньютонах? Яка величина «загубилась»?</details></li>
+    <li>На подумати: що зміниться, якщо поле буде вертикальним, а не перпендикулярним до площини шин?</li>
+  </ol>
+</details>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=(n,d=1)=>(+n).toFixed(d).replace('.',',').replace('-','−');
+const CLR={k1:'#2a78d6',k2:'#eb6834',k3:'#1baf7a',want:'#c81e1e',ink:'#0b0b0b',sec:'#52514e',mut:'#898781',grid:'#e1e0d9',axis:'#c3c2b7'};
+function ctx(id){
+  const c=$(id), r=c.getBoundingClientRect(), d=devicePixelRatio||1;
+  if(r.width<2) return null;
+  const W=Math.round(r.width*d),H=Math.round(r.height*d);
+  if(c.width!==W||c.height!==H){c.width=W;c.height=H;}
+  const g=c.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,r.width,r.height);
+  return {g,w:r.width,h:r.height};
+}
+function arrow(g,x1,y1,x2,y2,col,w=2,dash){
+  const Ln=Math.hypot(x2-x1,y2-y1); if(!(Ln>=2)) return;
+  const a=Math.atan2(y2-y1,x2-x1),hd=Math.min(7+w*1.3,Ln*.6);
+  g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x2-Math.cos(a)*hd*.7,y2-Math.sin(a)*hd*.7);g.stroke();g.setLineDash([]);
+  g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-hd*Math.cos(a-.42),y2-hd*Math.sin(a-.42));g.lineTo(x2-hd*Math.cos(a+.42),y2-hd*Math.sin(a+.42));g.fill();
+}
+function txt(g,s,x,y,o={}){
+  g.font=(o.it?'italic ':'')+(o.bold?'600 ':'')+(o.size||12)+'px '+(o.serif?'Georgia,serif':'system-ui,sans-serif');
+  g.fillStyle=o.color||CLR.ink;g.textAlign=o.align||'left';g.textBaseline='middle';g.fillText(s,x,y);
+}
+const cell=(n,v,col)=>'<span><i>'+n+'</i> <b'+(col?' style="color:'+col+'"':'')+'>'+v+'</b></span>';
+/* простий графік: осі без чисел на полотні, криві, маркер */
+function plot(id,o){
+  const b=ctx(id); if(!b) return null;
+  const {g,w,h}=b, Lm=40,R=16,T=18,B=30, pw=w-Lm-R, ph=h-T-B;
+  const X=x=>Lm+(x-o.x0)/(o.x1-o.x0)*pw, Y=y=>T+(o.y1-y)/(o.y1-o.y0)*ph;
+  g.strokeStyle=CLR.grid; g.lineWidth=1;
+  for(let i=1;i<5;i++){const xx=Lm+pw*i/5; g.beginPath(); g.moveTo(xx,T); g.lineTo(xx,T+ph); g.stroke();}
+  for(let i=1;i<4;i++){const yy=T+ph*i/4; g.beginPath(); g.moveTo(Lm,yy); g.lineTo(Lm+pw,yy); g.stroke();}
+  g.strokeStyle=CLR.axis; g.lineWidth=1.4;
+  const yz=Math.min(T+ph,Math.max(T,Y(0)));
+  g.beginPath(); g.moveTo(Lm,yz); g.lineTo(Lm+pw,yz); g.moveTo(Lm,T+ph); g.lineTo(Lm,T); g.stroke();
+  txt(g,o.yl||'',Lm+6,T-6,{color:CLR.sec,size:12,bold:true});
+  txt(g,o.xl||'',Lm+pw,T+ph+18,{color:CLR.sec,size:12,bold:true,align:'right'});
+  (o.ticks||[]).forEach(t=>{ if(t.y!=null) txt(g,t.s,Lm-5,Y(t.y),{color:CLR.mut,size:11,align:'right'});
+                              if(t.x!=null) txt(g,t.s,X(t.x),T+ph+12,{color:CLR.mut,size:11,align:'center'}); });
+  g.save(); g.beginPath(); g.rect(Lm,T,pw,ph); g.clip();
+  for(const s of o.series){
+    g.strokeStyle=s.c; g.lineWidth=s.w||2.2; g.setLineDash(s.dash||[]); g.beginPath();
+    s.pts.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]))); g.stroke(); g.setLineDash([]);
+  }
+  for(const m of (o.marks||[])){g.beginPath(); g.arc(X(m[0]),Y(m[1]),m[3]||5,0,7); g.fillStyle=m[2]; g.fill(); g.strokeStyle='#fff'; g.lineWidth=1.5; g.stroke();}
+  g.restore();
+  return {g,X,Y};
+}
+
+const G=9.8, M=0.010, LL=0.10;          // g, маса (кг), відстань між шинами (м)
+const S={alpha:30, B:1, R:1, t:0, v:0, s:0, play:true, hist:[]};
+const TMAX=6;
+
+function accel(v){
+  const I=S.B*LL*v/S.R;                 // струм у колі
+  const FA=I*S.B;                       // сила Ампера, проти руху
+  return G*Math.sin(S.alpha) - FA/M;
+}
+function vTerm(){ const a=S.alpha*Math.PI/180; return M*G*S.R*Math.sin(a)/(S.B*LL)**2; }
+
+function step(dt){
+  const n=20, h=dt/n;
+  for(let i=0;i<n;i++){
+    /* RK2 (метод середньої точки) — тут інтегрування саме по собі акуратне */
+    const k1=accel(S.v), vm=S.v+k1*h/2;
+    S.s+=vm*h; S.v+=accel(vm)*h; S.t+=h;
+  }
+  const I=S.B*LL*S.v/S.R, a=S.alpha*Math.PI/180;
+  S.hist.push([S.t,S.v,M*G*Math.sin(a)*S.v,I*I*S.R]);
+}
+
+function draw(){
+  const b=ctx('scene'); if(!b) return;
+  const {g,w,h}=b;
+  const a=S.alpha*Math.PI/180;
+  /* похила площина: вниз по схилу — праворуч-вниз; перетинка тримається в центрі кадру */
+  const cx=w/2, cy=h*0.5, ux=Math.cos(a), uy=Math.sin(a);   // одиничний вектор «вниз по схилу» на екрані
+  const len=Math.hypot(w,h);
+  g.fillStyle='#efede6';
+  g.beginPath(); g.moveTo(cx-ux*len,cy-uy*len); g.lineTo(cx+ux*len,cy+uy*len); g.lineTo(cx+ux*len,h+len); g.lineTo(cx-ux*len,h+len); g.fill();
+  g.strokeStyle=CLR.sec; g.lineWidth=3;
+  g.beginPath(); g.moveTo(cx-ux*len,cy-uy*len); g.lineTo(cx+ux*len,cy+uy*len); g.stroke();
+  /* поділки кожен метр — вони біжать, показуючи рух */
+  const ppm=Math.min(70,w/12);
+  for(let k=Math.floor(S.s)-12;k<=Math.floor(S.s)+12;k++){
+    const d=(k-S.s)*ppm, x=cx+ux*d, y=cy+uy*d;
+    g.strokeStyle=CLR.mut; g.lineWidth=1.2;
+    g.beginPath(); g.moveTo(x-uy*0,y); g.lineTo(x-uy*-9,y+ux*9); g.stroke();
+  }
+  /* поле B — перпендикулярно до площини */
+  for(let k=-4;k<=4;k++){
+    if(k===0) continue;
+    const x=cx+ux*k*ppm*1.4, y=cy+uy*k*ppm*1.4;
+    g.globalAlpha=.3; arrow(g,x+uy*8,y-ux*8,x+uy*70,y-ux*70,CLR.k1,1.3); g.globalAlpha=1;
+  }
+  txt(g,'B',cx+ux*ppm*1.4+uy*78,cy+uy*ppm*1.4-ux*78,{color:'#1c5cab',size:15,bold:true,it:true,serif:true});
+  /* перетинка (видно з торця) */
+  const rx=cx+uy*9, ry=cy-ux*9;
+  g.beginPath(); g.arc(rx,ry,9,0,7); g.fillStyle='#c9c6bb'; g.fill(); g.strokeStyle=CLR.ink; g.lineWidth=1.5; g.stroke();
+  const I=S.B*LL*S.v/S.R;
+  if(Math.abs(I)>1e-3){ g.beginPath(); g.arc(rx,ry,2.5,0,7); g.fillStyle=CLR.ink; g.fill(); }
+  /* сили вздовж схилу */
+  const Fg=M*G*Math.sin(a), FA=(S.B*LL)**2*S.v/S.R;
+  const sc=70/(M*G);
+  arrow(g,rx,ry,rx+ux*Fg*sc,ry+uy*Fg*sc,CLR.k2,2.6);
+  arrow(g,rx,ry,rx-ux*FA*sc,ry-uy*FA*sc,CLR.k3,2.6);
+  txt(g,'mg sinα',rx+ux*Fg*sc+6,ry+uy*Fg*sc+14,{color:'#b8431a',size:13,bold:true,it:true,serif:true});
+  txt(g,'Fₐ',rx-ux*FA*sc-8,ry-uy*FA*sc-12,{color:'#0d7a55',size:14,bold:true,it:true,serif:true,align:'right'});
+  /* швидкість */
+  const vs=Math.max(-200,Math.min(200,S.v*12));
+  arrow(g,rx,ry-26,rx+ux*vs,ry-26+uy*vs,CLR.ink,2);
+  txt(g,'v',rx+ux*vs+6,ry-34+uy*vs,{size:14,bold:true,it:true,serif:true});
+  /* резистор на кінці шин (вгорі схилу) */
+  txt(g,'до резистора R ↖',14,20,{color:CLR.mut,size:12});
+}
+
+function charts(){
+  const H=S.hist, vt=vTerm();
+  const vmax=Math.max(vt*1.3,...H.map(p=>Math.abs(p[1])),0.1);
+  const vmin=Math.min(0,...H.map(p=>p[1]));
+  plot('cV',{x0:0,x1:TMAX,y0:vmin*1.1,y1:vmax*1.05,xl:'t',yl:'v',
+    ticks:[{y:vt,s:'v∞'},{x:1,s:'1 с'},{x:5,s:'5 с'}],
+    series:[{pts:[[0,vt],[TMAX,vt]],c:CLR.want,w:1.6,dash:[6,4]},{pts:H.map(p=>[p[0],p[1]]),c:CLR.k1}]});
+  const pm=Math.max(0.01,...H.map(p=>Math.max(Math.abs(p[2]),Math.abs(p[3]))));
+  plot('cP',{x0:0,x1:TMAX,y0:Math.min(0,...H.map(p=>p[2]))*1.1,y1:pm*1.15,xl:'t',yl:'P',
+    series:[{pts:H.map(p=>[p[0],p[2]]),c:CLR.k2},{pts:H.map(p=>[p[0],p[3]]),c:CLR.k3,dash:[5,3]}]});
+}
+
+function nums(){
+  const I=S.B*LL*S.v/S.R;
+  $('num').innerHTML=
+    cell('t',fmt(S.t,2)+' с')+cell('v',fmt(S.v,2)+' м/с',CLR.k1)+cell('пройдено',fmt(S.s,2)+' м')+
+    cell('I',fmt(I*1000,0)+' мА')+cell('v усталена (формула)',fmt(vTerm(),2)+' м/с',CLR.want);
+}
+
+function reset(){S.t=0;S.v=0;S.s=0;S.hist=[[0,0,0,0]];S.play=true;$('play').textContent='❚❚';}
+function sync(){
+  S.alpha=+$('sA').value; S.B=+$('sB').value; S.R=+$('sR').value;
+  $('oA').textContent=fmt(S.alpha,0)+'°'; $('oB').textContent=fmt(S.B,2)+' Тл'; $('oR').textContent=fmt(S.R,1)+' Ом';
+  reset();
+}
+['sA','sB','sR'].forEach(id=>$(id).addEventListener('input',sync));
+$('restart').onclick=reset;
+$('play').onclick=()=>{if(S.t>=TMAX) reset(); else {S.play=!S.play; $('play').textContent=S.play?'❚❚':'▶';}};
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  if(S.play&&S.t<TMAX){step(dt); if(S.t>=TMAX){S.play=false;$('play').textContent='↻';}}
+  try{draw(); charts(); nums();}catch(e){console.error(e);}
+  requestAnimationFrame(loop);
+}
+sync(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

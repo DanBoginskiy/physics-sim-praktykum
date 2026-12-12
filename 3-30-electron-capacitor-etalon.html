@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Електрон у конденсаторі · демонстрація</title>
+<style>
+:root{
+  --paper:#f9f9f7; --card:#fcfcfb; --ink:#0b0b0b; --sec:#52514e; --mut:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --line:rgba(11,11,11,.10);
+  --k1:#2a78d6; --k2:#eb6834; --k3:#1baf7a; --want:#c81e1e;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html,body{background:var(--paper); color:var(--ink);
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:min(1560px,96vw); margin:0 auto; padding:18px clamp(12px,2vw,26px) 40px}
+header{display:flex; align-items:baseline; gap:18px; flex-wrap:wrap; margin-bottom:12px}
+h1{font-family:Georgia,"Times New Roman",serif; font-weight:600; font-size:21px; letter-spacing:.2px}
+h1 small{color:var(--sec); font-weight:400; font-size:14px; margin-left:10px}
+.caption{color:var(--sec); font-size:13.5px; margin:0 2px 12px}
+.panel{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:14px}
+.panel h3{font:600 13px/1 system-ui,sans-serif; color:var(--sec); margin-bottom:10px}
+canvas{display:block; width:100%}
+var{font-family:Georgia,serif; font-style:italic}
+.cond{color:var(--ink); font-size:14px; border-left:3px solid var(--k1);
+  background:var(--card); border-radius:0 8px 8px 0; padding:11px 14px 11px 13px; margin:0 0 12px}
+.cond b{font-weight:600}
+.want,.cond b.want{color:var(--want); font-weight:600; font-size:1.12em; font-style:normal}
+/* керування */
+.toolbar{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px}
+.toolbar .lbl{font-size:12.5px; color:var(--mut)}
+.seg{display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff}
+.seg button{appearance:none; border:none; background:none; padding:6px 12px; cursor:pointer;
+  font:600 12.5px/1 system-ui,sans-serif; color:var(--sec); border-right:1px solid var(--line)}
+.seg button:last-child{border-right:none}
+.seg button.active{color:var(--ink); background:color-mix(in srgb, var(--c,#888) 14%, #fff);
+  box-shadow:inset 0 -2px 0 var(--c,#888)}
+.ibtn{appearance:none; border:1px solid var(--line); background:#fff; border-radius:8px;
+  min-width:34px; height:30px; padding:0 9px; cursor:pointer; font-size:13px; color:var(--ink)}
+.ibtn:hover{border-color:var(--axis)}
+.chk{display:inline-flex; align-items:center; gap:5px; font-size:12.5px; color:var(--sec); cursor:pointer; user-select:none}
+.chk input{accent-color:var(--ink)}
+.scrub{display:flex; align-items:center; gap:10px; margin-top:8px}
+.scrub input{flex:1; accent-color:var(--k1)}
+.scrub span{font-size:12px; color:var(--mut); white-space:nowrap}
+#scene{aspect-ratio:1298/560; min-height:240px; max-height:78vh}
+.duo{display:grid; grid-template-columns:2fr 3fr; gap:14px}
+.duo>*{min-width:0}
+.chartbox h4{font:600 12px/1 system-ui,sans-serif; color:var(--sec); margin-bottom:8px}
+#bars,#chart{height:clamp(230px,32vh,360px)}
+.legend{display:flex; gap:14px; font-size:12px; color:var(--sec); margin-bottom:6px; flex-wrap:wrap}
+.chip{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px}
+/* числа під кресленням */
+.numrow{display:flex; flex-wrap:wrap; gap:5px 16px; margin-top:8px; padding-top:8px;
+  border-top:1px solid var(--grid); font-size:12.5px; font-variant-numeric:tabular-nums}
+.numrow i{color:var(--mut); font-style:normal}
+.numrow b{font-weight:600}
+/* повзунки */
+.sliders{display:grid; grid-template-columns:repeat(3,1fr); gap:6px 22px}
+.sl{display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center}
+.sl>span{font-size:13px; color:var(--sec)}
+.sl output{font-size:13px; font-variant-numeric:tabular-nums; text-align:right}
+.sl input{grid-column:1/3; width:100%; accent-color:var(--ink)}
+.sl input:disabled{opacity:.45}
+.note{font-size:12.5px; color:var(--mut); margin-top:8px}
+.note b{color:var(--ink)}
+.note.warn b{color:var(--k2)}
+/* розв'язання */
+ol.steps{padding-left:22px; font-size:14px}
+ol.steps li{margin:0 0 9px; padding-left:4px}
+ol.steps li .f{display:block; font-family:Georgia,serif; font-size:15px; margin-top:3px; color:var(--ink)}
+ol.steps li[hidden]{display:none}
+.ans{margin-top:10px; padding:10px 14px; border-radius:8px; background:color-mix(in srgb,var(--want) 7%,#fff);
+  border:1px solid color-mix(in srgb,var(--want) 30%,#fff); font-size:14.5px}
+.ans[hidden]{display:none}
+.ans b{color:var(--want); font-size:1.12em}
+.btnrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:6px}
+footer{color:var(--mut); font-size:12px; margin-top:26px; text-align:center}
+@media (max-width:1000px){
+  .duo{grid-template-columns:1fr}
+  .sliders{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .wrap{max-width:100vw; padding:14px 11px 30px}
+  h1{font-size:19px}
+  h1 small{display:block; margin:5px 0 0; font-size:12.5px}
+  .panel{padding:11px 12px}
+  .seg button{padding:9px 11px; min-height:38px}
+  .ibtn{height:38px; min-width:40px}
+  #scene{aspect-ratio:auto; height:clamp(260px,62vw,420px)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Електрон у конденсаторі<small>демонстрація · задача 3.30</small></h1>
+</header>
+
+<p class="cond">Електрон, енергія якого дорівнює <b>100 еВ</b>, влітає точно посередині між обкладками
+плоского конденсатора паралельно до них і вилітає з нього поблизу краю однієї з пластин. Визначити
+<b class="want">енергію електрона на момент вильоту</b> з конденсатора, якщо різниця потенціалів між
+його обкладками дорівнює <b>100 В</b>.</p>
+
+<p class="caption">Уздовж пластин на електрон не діє жодна сила — ця частина руху й енергії не змінюється.
+Поперек пластин поле тягне електрон до «+», і він, піднявшись на <var>d</var>/2, проходить рівно половину
+різниці потенціалів. Саме ця половина й додається до його енергії.</p>
+
+<!-- ============ сцена ============ -->
+<div class="panel">
+  <div class="toolbar">
+    <div class="seg" id="mode">
+      <button data-v="task" class="active" style="--c:var(--k1)">умова задачі</button>
+      <button data-v="free" style="--c:var(--k2)">вільний дослід</button>
+    </div>
+    <button class="ibtn" id="play" title="пуск / пауза">❚❚</button>
+    <button class="ibtn" id="restart" title="заново">↺</button>
+    <div class="seg" id="speed">
+      <button data-v="0.35" style="--c:var(--ink)">повільно</button>
+      <button data-v="1" class="active" style="--c:var(--ink)">звичайно</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="cStrobe" checked>стробоскоп</label>
+    <label class="chk"><input type="checkbox" id="cVec" checked>вектори</label>
+    <label class="chk"><input type="checkbox" id="cEq" checked>еквіпотенціалі</label>
+    <label class="chk"><input type="checkbox" id="cAhead">траєкторія наперед</label>
+  </div>
+  <canvas id="scene"></canvas>
+  <div class="scrub"><span>час</span><input type="range" id="tscrub" min="0" max="1000" value="0"><span id="phase">до конденсатора</span></div>
+  <div class="numrow" id="numScene"></div>
+</div>
+
+<!-- ============ енергії ============ -->
+<div class="panel">
+  <h3>Куди йде робота поля</h3>
+  <div class="duo">
+    <div class="chartbox">
+      <h4>енергетичний баланс у цю мить</h4>
+      <canvas id="bars"></canvas>
+    </div>
+    <div class="chartbox">
+      <h4>енергії вздовж пластини, від входу до вильоту</h4>
+      <div class="legend">
+        <span><span class="chip" style="background:var(--k1)"></span>кінетична <var>W</var><sub>k</sub></span>
+        <span><span class="chip" style="background:var(--k3)"></span>потенціальна <var>W</var><sub>p</sub> = −<var>eφ</var></span>
+        <span><span class="chip" style="background:var(--ink)"></span>повна <var>W</var><sub>k</sub> + <var>W</var><sub>p</sub></span>
+      </div>
+      <canvas id="chart"></canvas>
+    </div>
+  </div>
+  <div class="numrow" id="numEnergy"></div>
+</div>
+
+<!-- ============ параметри ============ -->
+<div class="panel">
+  <h3>Параметри досліду</h3>
+  <div class="sliders">
+    <label class="sl"><span>початкова енергія <var>W</var><sub>0</sub></span><output id="oE0"></output>
+      <input type="range" id="sE0" min="20" max="300" step="5" value="100"></label>
+    <label class="sl"><span>напруга між обкладками <var>U</var></span><output id="oU"></output>
+      <input type="range" id="sU" min="10" max="300" step="5" value="100"></label>
+    <label class="sl"><span>довжина пластин <var>L</var> / <var>d</var></span><output id="oL"></output>
+      <input type="range" id="sL" min="0.5" max="3" step="0.05" value="1.41"></label>
+  </div>
+  <p class="note" id="note"></p>
+</div>
+
+<!-- ============ розв'язання ============ -->
+<div class="panel">
+  <h3>Розв'язання крок за кроком</h3>
+  <ol class="steps" id="steps">
+    <li>Поле між обкладками однорідне й напрямлене від «+» до «−»: <var>E</var> = <var>U</var>/<var>d</var>.
+      На електрон діє сила <var>F</var> = <var>eE</var> — поперек пластин, до «+».
+      Уздовж пластин сили немає, тож <var>v</var><sub>x</sub> не змінюється.</li>
+    <li hidden>Електрон влетів посередині, а вилетів біля краю пластини — отже, поперек він змістився на
+      <var>d</var>/2. Потенціал у однорідному полі змінюється лінійно, тож між серединою і пластиною різниця
+      потенціалів рівно половина:
+      <span class="f">Δφ = <var>E</var>·<var>d</var>/2 = <var>U</var>/2 = 50 В.</span></li>
+    <li hidden>Робота поля над електроном (він рухається до «+», сила й переміщення в один бік — робота додатна):
+      <span class="f"><var>A</var> = <var>e</var>·Δφ = <var>eU</var>/2 = 50 еВ.</span></li>
+    <li hidden>За теоремою про кінетичну енергію:
+      <span class="f"><var>W</var> = <var>W</var><sub>0</sub> + <var>eU</var>/2 = 100 еВ + 50 еВ = 150 еВ.</span>
+      Ні відстань <var>d</var>, ні довжина пластин, ні маса електрона не знадобились.</li>
+    <li hidden>Бонус, якого не питали. З умови «вилетів біля краю» випливає й геометрія:
+      <var>d</var>/2 = <var>eU</var><var>L</var>²/(4<var>d</var><var>W</var><sub>0</sub>) ⇒ <var>L</var> = <var>d</var>√2.
+      Кут вильоту: tg α = √(<var>W</var><sub>ky</sub>/<var>W</var><sub>kx</sub>) = √(50/100) ⇒ α ≈ 35°.</li>
+  </ol>
+  <div class="btnrow">
+    <button class="ibtn" id="next">наступний крок</button>
+    <button class="ibtn" id="showAns">показати відповідь</button>
+  </div>
+  <div class="ans" id="ans" hidden>Енергія електрона на вильоті: <b>W = W₀ + eU/2 = 150 еВ</b>
+    (≈ 2,4·10⁻¹⁷ Дж).</div>
+</div>
+
+<footer>Допоміжний матеріал з електрики · рух заряду в однорідному полі · робота поля і зміна енергії</footer>
+</div>
+
+<script>
+'use strict';
+/* Ролі кольорів (як у решті серії):
+     k1   електрон, його швидкість і кінетична енергія
+     k2   поперечна складова — те, що поле змінює
+     k3   поле: сила, еквіпотенціалі, потенціальна енергія
+     want шукане — енергія на вильоті                                  */
+const CLR={k1:'#2a78d6',k2:'#eb6834',k3:'#1baf7a',want:'#c81e1e',
+  ink:'#0b0b0b',sec:'#52514e',mut:'#898781',grid:'#e1e0d9',axis:'#c3c2b7',paper:'#fcfcfb'};
+const $=id=>document.getElementById(id);
+const fmt=(n,d=1)=>(+n).toFixed(d).replace('.',',').replace('-','−');
+
+/* ---------- стан ---------- */
+/* Одиниці: відстані — у d (зазор між пластинами = 1), енергії — в еВ,
+   напруга — у В. Тоді eU в еВ чисельно дорівнює U.
+   Вісь y — від середньої лінії вгору, верхня пластина «+» на y = +½. */
+const S={mode:'task', E0:100, U:100, L:Math.SQRT2,
+  s:-0.55, play:true, speed:1, done:false,
+  strobe:true, vec:true, eq:true, ahead:false, step:1, ans:false};
+const PRE=0.55;            /* відлік перед входом у конденсатор, у d */
+
+function phys(){
+  const k=S.U/(4*S.E0);                     /* y = k·x²  (бо y = eU x² /(4 d W0)) */
+  const xh=Math.sqrt(0.5/k);                /* де траєкторія торкнулася б пластини */
+  const hit=xh<S.L-1e-6;
+  const xe=hit?xh:S.L, ye=k*xe*xe, slope=2*k*xe;
+  /* після вильоту летить по дотичній, поки не вийде з кадру */
+  const post=hit?0:Math.min(0.8,(0.68-ye)/Math.max(1e-6,slope));
+  return {k,xh,hit,xe,ye,slope,post,sEnd:xe+post};
+}
+function at(s,P){
+  if(s<=0) return {x:s,y:0,vy:0,inF:false};
+  if(s<=P.xe) return {x:s,y:P.k*s*s,vy:2*P.k*s,inF:true};
+  if(P.hit) return {x:P.xe,y:P.ye,vy:P.slope,inF:false};
+  return {x:s,y:P.ye+P.slope*(s-P.xe),vy:P.slope,inF:false};
+}
+/* енергії в точці (еВ); поза полем вважаємо потенціал сталим */
+function energy(s,P){
+  const yy=s<=0?0:(s<=P.xe?P.k*s*s:P.ye);
+  const Wky=S.U*yy;                         /* = eE·y = робота поля */
+  return {Wkx:S.E0, Wky, Wk:S.E0+Wky, Wp:-S.U*yy, phi:S.U*yy, y:yy};
+}
+
+/* ---------- полотна ---------- */
+function ctx(id){
+  const c=$(id), r=c.getBoundingClientRect(), d=devicePixelRatio||1;
+  if(r.width<2||r.height<2) return null;
+  const W=Math.round(r.width*d), H=Math.round(r.height*d);
+  if(c.width!==W||c.height!==H){c.width=W; c.height=H;}
+  const g=c.getContext('2d'); g.setTransform(d,0,0,d,0,0);
+  g.clearRect(0,0,r.width,r.height);
+  return {g,w:r.width,h:r.height};
+}
+function arrow(g,x1,y1,x2,y2,col,w=2,dash){
+  const L=Math.hypot(x2-x1,y2-y1); if(L<2) return;
+  const a=Math.atan2(y2-y1,x2-x1), hd=Math.min(7+w*1.3,L*0.6);
+  g.strokeStyle=col; g.fillStyle=col; g.lineWidth=w; g.lineCap='round';
+  g.setLineDash(dash||[]);
+  g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2-Math.cos(a)*hd*0.7,y2-Math.sin(a)*hd*0.7); g.stroke();
+  g.setLineDash([]);
+  g.beginPath(); g.moveTo(x2,y2);
+  g.lineTo(x2-hd*Math.cos(a-0.42),y2-hd*Math.sin(a-0.42));
+  g.lineTo(x2-hd*Math.cos(a+0.42),y2-hd*Math.sin(a+0.42));
+  g.closePath(); g.fill();
+}
+function txt(g,s,x,y,o={}){
+  g.font=(o.it?'italic ':'')+(o.bold?'600 ':'')+(o.size||12)+'px '+(o.serif?'Georgia,serif':'system-ui,sans-serif');
+  g.fillStyle=o.color||CLR.ink; g.textAlign=o.align||'left'; g.textBaseline=o.base||'middle';
+  if(o.bg){
+    const m=g.measureText(s).width, h=(o.size||12)+6;
+    const x0=o.align==='center'?x-m/2:(o.align==='right'?x-m:x);
+    g.fillStyle=o.bg; g.beginPath(); g.roundRect(x0-5,y-h/2,m+10,h,h/2); g.fill();
+    g.fillStyle=o.color||CLR.ink;
+  }
+  g.fillText(s,x,y);
+}
+function dot(g,x,y,r,fill,ring,rw=2){
+  g.beginPath(); g.arc(x,y,Math.max(0,r),0,7);
+  if(fill){g.fillStyle=fill; g.fill();}
+  if(ring){g.strokeStyle=ring; g.lineWidth=rw; g.stroke();}
+}
+
+/* ---------- сцена ---------- */
+function drawScene(P){
+  const b=ctx('scene'); if(!b) return;
+  const {g,w,h}=b;
+  const narrow=w<620;
+  /* Масштаб сталий у межах режиму: кадр розрахований на найдовшу можливу
+     пластину, щоб зміна довжини була видна як зміна, а не як перемасштабування. */
+  const Lmax=S.mode==='task'?Math.SQRT2:3;
+  const X0=-PRE-0.15, X1=Lmax+1.15, Y0=-0.84, Y1=0.84;
+  const padL=narrow?44:70, padR=14, padT=10, padB=narrow?30:36;
+  const sc=Math.min((w-padL-padR)/(X1-X0),(h-padT-padB)/(Y1-Y0));
+  const ox=padL+((w-padL-padR)-(X1-X0)*sc)/2-X0*sc;
+  const oy=padT+((h-padT-padB)-(Y1-Y0)*sc)/2+Y1*sc;
+  const SX=x=>ox+x*sc, SY=y=>oy-y*sc;
+  const fs=narrow?10.5:12;
+
+  const xL=SX(0), xR=SX(S.L), yT=SY(0.5), yB=SY(-0.5), ym=SY(0);
+
+  /* область поля */
+  g.fillStyle='rgba(27,175,122,.05)'; g.fillRect(xL,yT,xR-xL,yB-yT);
+
+  /* еквіпотенціалі: рівновіддалені горизонталі, кожна на U/8 вища за попередню */
+  if(S.eq){
+    for(let i=-3;i<=3;i++){
+      const yy=SY(i/8);
+      g.strokeStyle=i===0?'rgba(27,175,122,.55)':'rgba(27,175,122,.30)';
+      g.lineWidth=i===0?1.4:1; g.setLineDash([5,5]);
+      g.beginPath(); g.moveTo(xL,yy); g.lineTo(xR,yy); g.stroke();
+    }
+    g.setLineDash([]);
+    txt(g,'φ = +U/2',xL-8,yT,{color:'#0d7a55',size:fs,align:'right',it:true,serif:true});
+    txt(g,'φ = 0',xL-8,ym-11,{color:'#0d7a55',size:fs,align:'right',it:true,serif:true});
+    txt(g,'φ = −U/2',xL-8,yB,{color:'#0d7a55',size:fs,align:'right',it:true,serif:true});
+  }
+  /* силові лінії поля: від + до −, тобто вниз */
+  const nE=Math.max(2,Math.floor((xR-xL)/(narrow?46:62)));
+  for(let i=0;i<nE;i++){
+    const x=xL+(i+0.5)*(xR-xL)/nE;
+    g.globalAlpha=0.32;
+    arrow(g,x,yT+6,x,yB-6,CLR.k3,1.3);
+    g.globalAlpha=1;
+  }
+  txt(g,'E',xL+(xR-xL)/nE*0.5+9,SY(-0.32),{color:'#0d7a55',size:fs+2,bold:true,it:true,serif:true});
+
+  /* пластини */
+  const th=Math.max(5,sc*0.05);
+  g.fillStyle='#d9d7cf';
+  g.fillRect(xL,yT-th,xR-xL,th); g.fillRect(xL,yB,xR-xL,th);
+  g.strokeStyle=CLR.sec; g.lineWidth=1;
+  g.strokeRect(xL+.5,yT-th+.5,xR-xL-1,th-1); g.strokeRect(xL+.5,yB+.5,xR-xL-1,th-1);
+  const nS=Math.max(3,Math.floor((xR-xL)/(narrow?22:28)));
+  for(let i=0;i<nS;i++){
+    const x=xL+(i+0.5)*(xR-xL)/nS;
+    txt(g,'+',x,yT-th-8,{color:CLR.want,size:fs+1,bold:true,align:'center'});
+    txt(g,'−',x,yB+th+9,{color:CLR.k1,size:fs+1,bold:true,align:'center'});
+  }
+
+  /* розміри: d, d/2, L */
+  const dxL=xL-(narrow?32:52);
+  g.strokeStyle=CLR.mut; g.lineWidth=1;
+  if(!S.eq){
+    arrow(g,dxL,ym,dxL,yT,CLR.mut,1); arrow(g,dxL,ym,dxL,yB,CLR.mut,1);
+    txt(g,'d',dxL-7,ym+14,{color:CLR.sec,size:fs+1,it:true,serif:true,align:'right'});
+  }
+  const ly=yB+th+(narrow?22:26);
+  arrow(g,(xL+xR)/2,ly,xL,ly,CLR.mut,1); arrow(g,(xL+xR)/2,ly,xR,ly,CLR.mut,1);
+  txt(g,'L',(xL+xR)/2,ly,{color:CLR.sec,size:fs+1,it:true,serif:true,align:'center',bg:CLR.paper});
+
+  /* середня лінія — вісь входу */
+  g.strokeStyle=CLR.axis; g.setLineDash([2,4]); g.lineWidth=1;
+  g.beginPath(); g.moveTo(SX(X0+0.05),ym); g.lineTo(SX(X1-0.05),ym); g.stroke(); g.setLineDash([]);
+
+  /* траєкторія */
+  const path=(s0,s1)=>{
+    g.beginPath();
+    const n=Math.max(2,Math.ceil((s1-s0)*80));
+    for(let i=0;i<=n;i++){const p=at(s0+(s1-s0)*i/n,P); i?g.lineTo(SX(p.x),SY(p.y)):g.moveTo(SX(p.x),SY(p.y));}
+    g.stroke();
+  };
+  const sNow=Math.min(S.s,P.sEnd);
+  if(S.ahead){
+    g.strokeStyle='rgba(42,120,214,.35)'; g.lineWidth=1.4; g.setLineDash([4,4]);
+    path(-PRE,P.sEnd); g.setLineDash([]);
+  }
+  g.strokeStyle=CLR.k1; g.lineWidth=2.2; path(-PRE,sNow);
+
+  /* стробоскоп: положення через рівні проміжки часу */
+  if(S.strobe){
+    const n=8, ds=P.xe/n;
+    for(let i=0;i<=n;i++){
+      const s=i*ds; if(s>sNow+1e-9) break;
+      const p=at(s,P), px=SX(p.x), py=SY(p.y);
+      g.strokeStyle='rgba(42,120,214,.25)'; g.lineWidth=1; g.setLineDash([2,3]);
+      g.beginPath(); g.moveTo(px,py); g.lineTo(px,ym); g.stroke(); g.setLineDash([]);
+      dot(g,px,ym,2.2,CLR.axis);
+      dot(g,px,py,4,'#fff',CLR.k1,1.5);
+    }
+  }
+
+  /* зміщення на вильоті: d/2 */
+  if(sNow>=P.xe-1e-9){
+    const ex=SX(P.xe), ey=SY(P.ye);
+    const bx=ex+(narrow?12:18);
+    g.strokeStyle=CLR.k2; g.lineWidth=1.4;
+    g.beginPath(); g.moveTo(bx-4,ym); g.lineTo(bx+4,ym); g.moveTo(bx,ym); g.lineTo(bx,ey);
+    g.moveTo(bx-4,ey); g.lineTo(bx+4,ey); g.stroke();
+    if(!P.hit&&Math.abs(P.ye-0.5)<0.02)
+      txt(g,'d/2  ⇒  Δφ = U/2',bx+7,(ym+ey)/2,{color:'#b8431a',size:fs,it:true,serif:true,bg:'rgba(252,252,251,.9)'});
+    else txt(g,'Δy',bx+7,(ym+ey)/2,{color:'#b8431a',size:fs,it:true,serif:true});
+  }
+
+  /* електрон і вектори */
+  const p=at(sNow,P), ex=SX(p.x), ey=SY(p.y);
+  /* після удару об пластину руху вже немає — і векторів теж */
+  if(S.vec&&!(P.hit&&sNow>=P.xe-1e-9)){
+    const vs=0.42*sc*Math.sqrt(S.E0/100);       /* довжина vₓ на екрані ∝ v₀ */
+    const vx=vs, vy=vs*p.vy;
+    /* літера з нижнім індексом: v + x / y */
+    const sub=(L,i,x,y,col)=>{
+      txt(g,L,x,y,{color:col,size:fs+2,it:true,serif:true});
+      g.font='italic '+(fs+2)+'px Georgia,serif';
+      const w0=g.measureText(L).width;
+      txt(g,i,x+w0+1,y+5,{color:col,size:fs-1,it:true,serif:true});
+    };
+    if(p.vy>0.02){
+      /* складові — паралелограмом: vₓ уздовж, v_y — від кінця vₓ угору,
+         щоб не лягати на вектор сили, що йде з самого електрона */
+      arrow(g,ex,ey,ex+vx,ey,CLR.k1,1.6,[4,3]);
+      arrow(g,ex+vx,ey,ex+vx,ey-vy,CLR.k2,1.6,[4,3]);
+      sub('v','x',ex+vx-14,ey+14,'#1c5cab');
+      sub('v','y',ex+vx+7,ey-vy/2,'#b8431a');
+    }
+    arrow(g,ex,ey,ex+vx,ey-vy,CLR.ink,2.4);
+    txt(g,'v',ex+vx+7,ey-vy-8,{size:fs+3,bold:true,it:true,serif:true});
+    if(p.inF){
+      const fl=Math.min(0.32,0.12+0.2*S.U/300)*sc;
+      arrow(g,ex,ey,ex,ey-fl,CLR.k3,2.6);
+      txt(g,'F = eE',ex-8,ey-fl+4,{color:'#0d7a55',size:fs,bold:true,it:true,serif:true,align:'right',bg:'rgba(252,252,251,.85)'});
+    }
+  }
+  dot(g,ex,ey,narrow?6:7.5,CLR.k1,'#fff',2);
+  txt(g,'−',ex,ey-0.5,{color:'#fff',size:narrow?10:12,bold:true,align:'center'});
+  if(sNow<0.25) txt(g,'e⁻',ex,ey+(narrow?16:20),{color:'#1c5cab',size:fs,bold:true,align:'center'});
+
+  /* шукане на вильоті */
+  if(sNow>=P.xe-1e-9){
+    const qx=SX(P.xe), qy=SY(P.ye);
+    dot(g,qx,qy,5,null,CLR.want,2);
+    if(P.hit) txt(g,'удар об пластину',qx,qy-th-22,{color:CLR.want,size:fs,bold:true,align:'center',bg:'rgba(252,252,251,.92)'});
+    else txt(g,S.ans||S.mode==='free'?'W':'W = ?',qx-10,qy-th-34,{color:CLR.want,size:fs+3,bold:true,it:true,serif:true,align:'right',bg:'rgba(252,252,251,.92)'});
+  }
+  /* підпис фази */
+  txt(g,'вхід посередині',xL+4,ym+15,{color:CLR.mut,size:fs-1});
+}
+
+/* ---------- енергетичний баланс (стовпчики) ---------- */
+function drawBars(E,P){
+  const b=ctx('bars'); if(!b) return;
+  const {g,w,h}=b;
+  const vmax=S.E0+S.U/2, vmin=-S.U/2;
+  const T=16, B=34, span=vmax-vmin, ph=h-T-B;
+  const Y=v=>T+(vmax-v)/span*ph;
+  const L=18, R=10, cw=(w-L-R)/3, bw=Math.min(66,cw*0.46);
+  /* нуль і рівень повної енергії */
+  g.strokeStyle=CLR.axis; g.lineWidth=1.2;
+  g.beginPath(); g.moveTo(L,Y(0)); g.lineTo(w-R,Y(0)); g.stroke();
+  g.strokeStyle='rgba(11,11,11,.4)'; g.setLineDash([5,4]);
+  g.beginPath(); g.moveTo(L,Y(S.E0)); g.lineTo(w-R,Y(S.E0)); g.stroke(); g.setLineDash([]);
+  txt(g,'W₀',w-R,Y(S.E0)-8,{color:CLR.sec,size:11,it:true,serif:true,align:'right'});
+  const cx=i=>L+cw*(i+0.5);
+  /* 1: кінетична = поздовжня (стала) + поперечна (робота поля) */
+  g.fillStyle=CLR.k1; g.fillRect(cx(0)-bw/2,Y(E.Wkx),bw,Y(0)-Y(E.Wkx));
+  g.fillStyle=CLR.k2; g.fillRect(cx(0)-bw/2,Y(E.Wk),bw,Y(E.Wkx)-Y(E.Wk));
+  g.strokeStyle='#fff'; g.lineWidth=1; g.beginPath(); g.moveTo(cx(0)-bw/2,Y(E.Wkx)); g.lineTo(cx(0)+bw/2,Y(E.Wkx)); g.stroke();
+  txt(g,'Wₖₓ',cx(0),(Y(E.Wkx)+Y(0))/2,{color:'#fff',size:11,bold:true,align:'center'});
+  if(Y(E.Wkx)-Y(E.Wk)>16) txt(g,'Wₖᵧ',cx(0),(Y(E.Wk)+Y(E.Wkx))/2,{color:'#fff',size:11,bold:true,align:'center'});
+  /* 2: потенціальна, вниз від нуля */
+  g.fillStyle=CLR.k3; g.fillRect(cx(1)-bw/2,Y(0),bw,Y(E.Wp)-Y(0));
+  /* перекидка: те, що зникло з W_p, з'явилося у W_kᵧ */
+  if(E.Wky>0.5){
+    g.globalAlpha=0.5;
+    arrow(g,cx(1)-bw/2-4,(Y(0)+Y(E.Wp))/2,cx(0)+bw/2+6,(Y(E.Wkx)+Y(E.Wk))/2,CLR.k2,1.5,[4,3]);
+    g.globalAlpha=1;
+  }
+  /* 3: повна */
+  g.fillStyle='rgba(11,11,11,.82)'; g.fillRect(cx(2)-bw/2,Y(E.Wk+E.Wp),bw,Y(0)-Y(E.Wk+E.Wp));
+  const lab=(i,s,col)=>txt(g,s,cx(i),h-14,{color:col,size:12,bold:true,align:'center'});
+  lab(0,'кінетична',CLR.k1); lab(1,'потенціальна','#0d7a55'); lab(2,'повна',CLR.ink);
+  /* шукане — верх кінетичного стовпчика на вильоті */
+  if(S.s>=P.xe-1e-9&&!P.hit){
+    g.strokeStyle=CLR.want; g.lineWidth=2.4;
+    g.beginPath(); g.moveTo(cx(0)-bw/2-5,Y(E.Wk)); g.lineTo(cx(0)+bw/2+5,Y(E.Wk)); g.stroke();
+    txt(g,'W',cx(0)-bw/2-9,Y(E.Wk),{color:CLR.want,size:14,bold:true,it:true,serif:true,align:'right'});
+  }
+}
+
+/* ---------- графік енергій від x ---------- */
+function drawChart(P){
+  const b=ctx('chart'); if(!b) return;
+  const {g,w,h}=b;
+  const L=36,R=46,T=14,B=28,pw=w-L-R,ph=h-T-B;
+  if(pw<60||ph<40) return;
+  const vmax=S.E0+S.U/2, vmin=-S.U/2, pad=(vmax-vmin)*0.08;
+  const y0=vmin-pad, y1=vmax+pad;
+  const X=x=>L+x/P.xe*pw, Y=v=>T+(y1-v)/(y1-y0)*ph;
+  /* сітка */
+  g.strokeStyle=CLR.grid; g.lineWidth=1;
+  for(let i=1;i<4;i++){const xx=L+pw*i/4; g.beginPath(); g.moveTo(xx+.5,T); g.lineTo(xx+.5,T+ph); g.stroke();}
+  for(const v of [S.E0,vmax,vmin]){g.beginPath(); g.moveTo(L,Y(v)+.5); g.lineTo(L+pw,Y(v)+.5); g.stroke();}
+  g.strokeStyle=CLR.axis; g.lineWidth=1.4;
+  g.beginPath(); g.moveTo(L,Y(0)); g.lineTo(L+pw+10,Y(0)); g.stroke();
+  g.beginPath(); g.moveTo(L,T+ph); g.lineTo(L,T-4); g.stroke();
+  txt(g,'W',L-8,T+4,{color:CLR.sec,size:13,it:true,serif:true,bold:true,align:'right'});
+  txt(g,P.hit?'x (до удару)':'x (від входу до краю пластини)',L+pw,T+ph+16,{color:CLR.sec,size:11.5,align:'right'});
+  txt(g,'W₀',L-6,Y(S.E0),{color:CLR.mut,size:11,it:true,serif:true,align:'right'});
+  txt(g,'0',L-6,Y(0),{color:CLR.mut,size:11,align:'right'});
+  /* криві */
+  const curve=(f,col,wd,dash)=>{
+    g.strokeStyle=col; g.lineWidth=wd; g.setLineDash(dash||[]);
+    g.beginPath();
+    for(let i=0;i<=120;i++){const x=P.xe*i/120, v=f(x); i?g.lineTo(X(x),Y(v)):g.moveTo(X(x),Y(v));}
+    g.stroke(); g.setLineDash([]);
+  };
+  const Wk=x=>S.E0+S.U*P.k*x*x, Wp=x=>-S.U*P.k*x*x;
+  curve(Wk,CLR.k1,2.2); curve(Wp,CLR.k3,2.2); curve(x=>Wk(x)+Wp(x),CLR.ink,1.6,[6,4]);
+  /* ділянка, яку ще не пройдено, — бліда */
+  const sx=Math.max(0,Math.min(S.s,P.xe));
+  g.fillStyle='rgba(252,252,251,.62)'; g.fillRect(X(sx)+1,T,L+pw-X(sx),ph);
+  /* різниця W − W₀ на вильоті */
+  const xe=X(P.xe);
+  if(S.s>=P.xe-1e-9){
+    g.strokeStyle=CLR.k2; g.lineWidth=1.4;
+    g.beginPath(); g.moveTo(xe+8,Y(S.E0)); g.lineTo(xe+8,Y(Wk(P.xe))); g.stroke();
+    g.beginPath(); g.moveTo(xe+4,Y(S.E0)); g.lineTo(xe+12,Y(S.E0)); g.moveTo(xe+4,Y(Wk(P.xe))); g.lineTo(xe+12,Y(Wk(P.xe))); g.stroke();
+    txt(g,'eU/2',xe+12,(Y(S.E0)+Y(Wk(P.xe)))/2,{color:'#b8431a',size:11.5,it:true,serif:true});
+    dot(g,xe,Y(Wk(P.xe)),5,CLR.want,'#fff',1.5);
+    txt(g,'W',xe-8,Y(Wk(P.xe))-10,{color:CLR.want,size:14,bold:true,it:true,serif:true,align:'right'});
+  }
+  /* поточна позиція */
+  if(S.s>0&&S.s<P.xe){
+    g.strokeStyle=CLR.axis; g.setLineDash([3,3]); g.lineWidth=1;
+    g.beginPath(); g.moveTo(X(sx)+.5,T); g.lineTo(X(sx)+.5,T+ph); g.stroke(); g.setLineDash([]);
+    dot(g,X(sx),Y(Wk(sx)),4,'#fff',CLR.k1); dot(g,X(sx),Y(Wp(sx)),4,'#fff',CLR.k3);
+  }
+}
+
+/* ---------- числа ---------- */
+function nums(P){
+  const sNow=Math.min(S.s,P.sEnd), E=energy(sNow,P), p=at(sNow,P);
+  const xIn=Math.max(0,Math.min(sNow,P.xe));
+  const ang=Math.atan(p.vy)/Math.PI*180;
+  const done=sNow>=P.xe-1e-9;
+  const cell=(n,v,c)=>'<span><i>'+n+'</i> <b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b></span>';
+  $('numScene').innerHTML=
+    cell('пройдено вздовж пластини',fmt(xIn/S.L*100,0)+' %')+
+    cell('зміщення y',fmt(E.y,3)+' d',CLR.k2)+
+    cell('потенціал у точці φ',(E.phi>0?'+':'')+fmt(E.phi,1)+' В','#0d7a55')+
+    cell('кут швидкості до пластин',fmt(ang,1)+'°')+
+    (done&&!P.hit?cell('енергія на вильоті W',fmt(E.Wk,1)+' еВ',CLR.want):'');
+  $('numEnergy').innerHTML=
+    cell('Wₖₓ (уздовж, стала)',fmt(E.Wkx,1)+' еВ',CLR.k1)+
+    cell('Wₖᵧ (поперек)',fmt(E.Wky,1)+' еВ',CLR.k2)+
+    cell('Wₖ',fmt(E.Wk,1)+' еВ',CLR.k1)+
+    cell('Wₚ = −eφ',fmt(E.Wp,1)+' еВ','#0d7a55')+
+    cell('Wₖ + Wₚ',fmt(E.Wk+E.Wp,1)+' еВ')+
+    cell('робота поля A = eφ',fmt(E.Wky,1)+' еВ',CLR.k2);
+  const ph=sNow<0?'до конденсатора':(sNow<P.xe?'у полі':(P.hit?'удар об пластину':'після вильоту'));
+  $('phase').textContent=ph;
+}
+function note(P){
+  const n=$('note');
+  const Lc=Math.sqrt(2*S.E0/S.U);           /* довжина, за якої виліт точно біля краю */
+  if(S.mode==='task'){
+    n.className='note';
+    n.innerHTML='Режим «умова задачі»: <b>W₀ = 100 еВ</b>, <b>U = 100 В</b>, а довжину пластин підібрано так, '+
+      'щоб електрон вилітав саме біля краю: <b>L = d√2</b>. Перемкніть на «вільний дослід», щоб змінювати параметри.';
+    return;
+  }
+  if(P.hit){
+    n.className='note warn';
+    n.innerHTML='Пластина задовга: електрон <b>ударяється об неї</b> на відстані '+fmt(P.xh,2)+' d від входу. '+
+      'Щоб вилетіти біля краю, потрібно L = d·√(2W₀/eU) = <b>'+fmt(Lc,2)+' d</b>.';
+  } else if(P.ye<0.48){
+    n.className='note';
+    n.innerHTML='Електрон вилітає, не дійшовши до пластини: зміщення '+fmt(P.ye,2)+' d &lt; d/2, тож пройдена різниця потенціалів '+
+      'менша за U/2, і W = W₀ + eU·y/d = <b>'+fmt(S.E0+S.U*P.ye,1)+' еВ</b>. Виліт біля краю — за L = <b>'+fmt(Lc,2)+' d</b>.';
+  } else {
+    n.className='note';
+    n.innerHTML='Виліт біля краю пластини: W = W₀ + eU/2 = '+fmt(S.E0,0)+' + '+fmt(S.U/2,1)+' = <b>'+fmt(S.E0+S.U/2,1)+' еВ</b>. '+
+      'Змініть W₀ чи U — відповідь завжди W₀ + eU/2, хоча траєкторія й довжина пластин інші.';
+  }
+}
+
+/* ---------- керування ---------- */
+function syncSliders(){
+  const dis=S.mode==='task';
+  for(const id of ['sE0','sU','sL']) $(id).disabled=dis;
+  $('sE0').value=S.E0; $('sU').value=S.U; $('sL').value=S.L;
+  $('oE0').textContent=fmt(S.E0,0)+' еВ';
+  $('oU').textContent=fmt(S.U,0)+' В';
+  $('oL').textContent=fmt(S.L,2)+(Math.abs(S.L-Math.SQRT2)<0.01?' (= √2)':'');
+}
+function restart(){S.s=-PRE; S.play=true; $('play').textContent='❚❚';}
+function setMode(m){
+  S.mode=m;
+  if(m==='task'){S.E0=100; S.U=100; S.L=Math.SQRT2;}
+  syncSliders(); restart();
+}
+document.querySelectorAll('.seg').forEach(el=>el.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  el.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));
+  if(el.id==='mode') setMode(b.dataset.v);
+  if(el.id==='speed') S.speed=+b.dataset.v;
+}));
+$('play').onclick=()=>{
+  const P=phys();
+  if(S.s>=P.sEnd-1e-9) restart();
+  else {S.play=!S.play; $('play').textContent=S.play?'❚❚':'▶';}
+};
+$('restart').onclick=restart;
+$('cStrobe').onchange=e=>S.strobe=e.target.checked;
+$('cVec').onchange=e=>S.vec=e.target.checked;
+$('cEq').onchange=e=>S.eq=e.target.checked;
+$('cAhead').onchange=e=>S.ahead=e.target.checked;
+$('tscrub').addEventListener('input',e=>{
+  const P=phys(); S.play=false; $('play').textContent='▶';
+  S.s=-PRE+(+e.target.value/1000)*(P.sEnd+PRE);
+});
+const onSl=()=>{
+  S.E0=+$('sE0').value; S.U=+$('sU').value; S.L=+$('sL').value;
+  syncSliders();
+  const P=phys(); if(S.s>P.sEnd) S.s=P.sEnd;
+};
+for(const id of ['sE0','sU','sL']) $(id).addEventListener('input',onSl);
+$('next').onclick=()=>{
+  const li=[...document.querySelectorAll('#steps li')];
+  const h=li.find(x=>x.hidden);
+  if(h) h.hidden=false;
+  if(!li.some(x=>x.hidden)){$('ans').hidden=false; S.ans=true; $('next').disabled=true;}
+};
+$('showAns').onclick=()=>{
+  document.querySelectorAll('#steps li').forEach(x=>x.hidden=false);
+  $('ans').hidden=false; S.ans=true; $('next').disabled=true;
+};
+
+/* ---------- цикл ---------- */
+let last=performance.now(), hold=0;
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000); last=now;
+  const P=phys();
+  if(S.play){
+    /* vₓ ∝ √W₀: швидший електрон і проходить швидше */
+    const v=0.42*Math.sqrt(S.E0/100)*S.speed;
+    if(S.s<P.sEnd){S.s=Math.min(P.sEnd,S.s+v*dt); hold=0;}
+    else {hold+=dt; if(hold>0.1){S.play=false; $('play').textContent='↻';}}
+  }
+  $('tscrub').value=Math.round((Math.min(S.s,P.sEnd)+PRE)/(P.sEnd+PRE)*1000);
+  try{
+    drawScene(P);
+    drawBars(energy(Math.min(S.s,P.sEnd),P),P);
+    drawChart(P);
+    nums(P); note(P);
+  }catch(e){console.error(e);}
+  requestAnimationFrame(loop);
+}
+syncSliders();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

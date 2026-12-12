@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Задача 3.131 · протон у смузі магнітного поля</title>
+<style>
+:root{--paper:#f9f9f7;--card:#fcfcfb;--ink:#0b0b0b;--sec:#52514e;--mut:#898781;--grid:#e1e0d9;--axis:#c3c2b7;
+  --line:rgba(11,11,11,.10);--k1:#2a78d6;--k2:#eb6834;--k3:#1baf7a;--want:#c81e1e}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:min(1400px,96vw);margin:0 auto;padding:18px clamp(12px,2vw,26px) 40px}
+h1{font-family:Georgia,serif;font-weight:600;font-size:21px;margin-bottom:12px}
+h1 small{color:var(--sec);font-weight:400;font-size:14px;margin-left:10px}
+.cond{font-size:14px;border-left:3px solid var(--k1);background:var(--card);border-radius:0 8px 8px 0;padding:11px 14px;margin:0 0 12px}
+.cond b{font-weight:600}.want{color:var(--want)!important;font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.panel h3{font:600 13px/1 system-ui;color:var(--sec);margin-bottom:10px}
+canvas{display:block;width:100%}
+#scene{aspect-ratio:16/8;min-height:240px;max-height:72vh}
+var{font-family:Georgia,serif;font-style:italic}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ibtn{appearance:none;border:1px solid var(--line);background:#fff;border-radius:8px;min-width:34px;height:32px;padding:0 10px;cursor:pointer;font:600 12.5px system-ui;color:var(--ink)}
+.ibtn:hover{border-color:var(--axis)}
+.chk{display:inline-flex;gap:5px;align-items:center;font-size:12.5px;color:var(--sec)}
+.numrow{display:flex;flex-wrap:wrap;gap:5px 16px;margin-top:8px;padding-top:8px;border-top:1px solid var(--grid);font-size:13px;font-variant-numeric:tabular-nums}
+.numrow i{color:var(--mut);font-style:normal}.numrow b{font-weight:600}
+.sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 22px}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.sl span{font-size:13px;color:var(--sec)}.sl output{font-size:13px;font-variant-numeric:tabular-nums}
+.sl input{grid-column:1/3;accent-color:var(--ink)}
+ol.steps{padding-left:22px;font-size:14px}ol.steps li{margin-bottom:8px}
+.f{display:block;font-family:Georgia,serif;font-size:15px;margin-top:3px}
+.dev{border:1px dashed var(--k2);border-radius:10px;padding:12px 16px;background:#fff8f3;margin-bottom:14px}
+.dev summary{cursor:pointer;font-weight:600;color:#b8431a}
+.dev ol{padding-left:22px;margin-top:8px;font-size:13.5px}.dev li{margin-bottom:6px}
+.dev details{margin:4px 0 0 4px}.dev details summary{font-weight:500;color:var(--sec);font-size:13px}
+@media(max-width:800px){.sliders{grid-template-columns:1fr}#scene{aspect-ratio:auto;height:62vw;min-height:250px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Протон у смузі магнітного поля<small>симуляція · задача 3.131</small></h1>
+<p class="cond">Протон, який пройшов прискорюючу різницю потенціалів <b>U = 500 кВ</b>, пролітає крізь поперечне магнітне поле
+з індукцією <b>B = 0,51 Тл</b>. Товщина області поля <b>d = 10 см</b>. Визначити <b class="want">кут відхилення протона</b> від початкового напрямку.</p>
+
+<div class="panel">
+  <div class="toolbar">
+    <button class="ibtn" id="play">❚❚</button>
+    <button class="ibtn" id="restart">↺ заново</button>
+    <label class="chk"><input type="checkbox" id="cCirc" checked>показати коло траєкторії</label>
+  </div>
+  <canvas id="scene"></canvas>
+  <div class="numrow" id="num"></div>
+</div>
+
+<div class="panel">
+  <h3>Параметри</h3>
+  <div class="sliders">
+    <label class="sl"><span>прискорююча напруга <var>U</var></span><output id="oU"></output><input type="range" id="sU" min="50" max="1000" step="10" value="500"></label>
+    <label class="sl"><span>індукція <var>B</var></span><output id="oB"></output><input type="range" id="sB" min="0.1" max="1.5" step="0.01" value="0.51"></label>
+    <label class="sl"><span>товщина смуги <var>d</var></span><output id="oD"></output><input type="range" id="sD" min="2" max="30" step="0.5" value="10"></label>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Розв'язання</h3>
+  <ol class="steps">
+    <li>Після прискорення: <span class="f"><var>eU</var> = <var>mv</var>²/2 ⇒ <var>v</var> = √(2<var>eU</var>/<var>m</var>) ≈ 9,8·10⁶ м/с.</span>
+      0,5 МеВ ≪ 938 МеВ — релятивістські поправки не потрібні.</li>
+    <li>У полі сила Лоренца — доцентрова: <span class="f"><var>R</var> = <var>mv</var>/(<var>eB</var>) = √(2<var>mU</var>/<var>e</var>) / <var>B</var> ≈ 0,20 м.</span></li>
+    <li>Центр кола лежить на межі поля. Протон виходить з поля, коли горизонтальне зміщення по дузі досягає <var>d</var>:
+      <span class="f">sin α = <var>d</var>/<var>R</var> ⇒ α = arcsin(0,10/0,20) ≈ 30°.</span></li>
+    <li>Якщо <var>R</var> &lt; <var>d</var>, протон не проходить смугу: описує півколо й вилітає назад (α = 180°).</li>
+  </ol>
+</div>
+
+<details class="dev">
+  <summary>Для розробника: у цій симуляції є навмисні похибки — знайди й виправ</summary>
+  <ol>
+    <li>Під сценою два кути: «кут за формулою в коді» і «кут, виміряний по траєкторії». Це той самий фізичний кут — чому числа різні? Збільш B до ~0,9 Тл: різниця росте чи зменшується?
+      <details><summary>де шукати</summary>Функція <code>nums()</code>. Яке наближення там зроблено і коли воно справедливе?</details></li>
+    <li>Постав B = 1,5 Тл або U = 100 кВ. Що відбувається з траєкторією? Що в цей момент «бачить» протон фізично?
+      <details><summary>де шукати</summary>Функція <code>geom()</code>: що повертає <code>Math.asin</code>, коли аргумент більший за 1? Цей випадок треба обробити окремо (див. крок 4 розв'язання).</details></li>
+    <li>На подумати: а якщо протон розігнати до 500 МВ? Яку формулу тоді треба брати для імпульсу?</li>
+  </ol>
+</details>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=(n,d=1)=>(+n).toFixed(d).replace('.',',').replace('-','−');
+const CLR={k1:'#2a78d6',k2:'#eb6834',k3:'#1baf7a',want:'#c81e1e',ink:'#0b0b0b',sec:'#52514e',mut:'#898781',grid:'#e1e0d9',axis:'#c3c2b7'};
+function ctx(id){
+  const c=$(id), r=c.getBoundingClientRect(), d=devicePixelRatio||1;
+  if(r.width<2) return null;
+  const W=Math.round(r.width*d),H=Math.round(r.height*d);
+  if(c.width!==W||c.height!==H){c.width=W;c.height=H;}
+  const g=c.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,r.width,r.height);
+  return {g,w:r.width,h:r.height};
+}
+function arrow(g,x1,y1,x2,y2,col,w=2,dash){
+  const Ln=Math.hypot(x2-x1,y2-y1); if(!(Ln>=2)) return;
+  const a=Math.atan2(y2-y1,x2-x1),hd=Math.min(7+w*1.3,Ln*.6);
+  g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x2-Math.cos(a)*hd*.7,y2-Math.sin(a)*hd*.7);g.stroke();g.setLineDash([]);
+  g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-hd*Math.cos(a-.42),y2-hd*Math.sin(a-.42));g.lineTo(x2-hd*Math.cos(a+.42),y2-hd*Math.sin(a+.42));g.fill();
+}
+function txt(g,s,x,y,o={}){
+  g.font=(o.it?'italic ':'')+(o.bold?'600 ':'')+(o.size||12)+'px '+(o.serif?'Georgia,serif':'system-ui,sans-serif');
+  g.fillStyle=o.color||CLR.ink;g.textAlign=o.align||'left';g.textBaseline='middle';g.fillText(s,x,y);
+}
+const cell=(n,v,col)=>'<span><i>'+n+'</i> <b'+(col?' style="color:'+col+'"':'')+'>'+v+'</b></span>';
+/* простий графік: осі без чисел на полотні, криві, маркер */
+function plot(id,o){
+  const b=ctx(id); if(!b) return null;
+  const {g,w,h}=b, Lm=40,R=16,T=18,B=30, pw=w-Lm-R, ph=h-T-B;
+  const X=x=>Lm+(x-o.x0)/(o.x1-o.x0)*pw, Y=y=>T+(o.y1-y)/(o.y1-o.y0)*ph;
+  g.strokeStyle=CLR.grid; g.lineWidth=1;
+  for(let i=1;i<5;i++){const xx=Lm+pw*i/5; g.beginPath(); g.moveTo(xx,T); g.lineTo(xx,T+ph); g.stroke();}
+  for(let i=1;i<4;i++){const yy=T+ph*i/4; g.beginPath(); g.moveTo(Lm,yy); g.lineTo(Lm+pw,yy); g.stroke();}
+  g.strokeStyle=CLR.axis; g.lineWidth=1.4;
+  const yz=Math.min(T+ph,Math.max(T,Y(0)));
+  g.beginPath(); g.moveTo(Lm,yz); g.lineTo(Lm+pw,yz); g.moveTo(Lm,T+ph); g.lineTo(Lm,T); g.stroke();
+  txt(g,o.yl||'',Lm+6,T-6,{color:CLR.sec,size:12,bold:true});
+  txt(g,o.xl||'',Lm+pw,T+ph+18,{color:CLR.sec,size:12,bold:true,align:'right'});
+  (o.ticks||[]).forEach(t=>{ if(t.y!=null) txt(g,t.s,Lm-5,Y(t.y),{color:CLR.mut,size:11,align:'right'});
+                              if(t.x!=null) txt(g,t.s,X(t.x),T+ph+12,{color:CLR.mut,size:11,align:'center'}); });
+  g.save(); g.beginPath(); g.rect(Lm,T,pw,ph); g.clip();
+  for(const s of o.series){
+    g.strokeStyle=s.c; g.lineWidth=s.w||2.2; g.setLineDash(s.dash||[]); g.beginPath();
+    s.pts.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]))); g.stroke(); g.setLineDash([]);
+  }
+  for(const m of (o.marks||[])){g.beginPath(); g.arc(X(m[0]),Y(m[1]),m[3]||5,0,7); g.fillStyle=m[2]; g.fill(); g.strokeStyle='#fff'; g.lineWidth=1.5; g.stroke();}
+  g.restore();
+  return {g,X,Y};
+}
+
+const QE=1.602176634e-19, MP=1.67262192e-27;
+const S={U:500, B:0.51, d:10, play:true, f:0, circ:true};
+
+/* геометрія руху: радіус, кут вильоту, точка вильоту */
+function geom(){
+  const v=Math.sqrt(2*QE*S.U*1e3/MP);
+  const R=MP*v/(QE*S.B), d=S.d/100;
+  const al=Math.asin(d/R);
+  const xe=R*Math.sin(al), ye=R*(1-Math.cos(al));
+  return {v,R,d,al,xe,ye};
+}
+/* положення за довжиною шляху s (від входу в поле); до поля — пряма */
+function posAt(s,G){
+  if(s<=0) return [s,0,0];
+  const arc=G.R*G.al;
+  if(s<=arc){const p=s/G.R; return [G.R*Math.sin(p),G.R*(1-Math.cos(p)),p];}
+  const q=s-arc; return [G.xe+q*Math.cos(G.al),G.ye+q*Math.sin(G.al),G.al];
+}
+
+let MEAS=NaN;
+function draw(G){
+  const b=ctx('scene'); if(!b) return;
+  const {g,w,h}=b;
+  const X0=-0.12,X1=0.62,Y0=-0.06,Y1=0.36;
+  const sc=Math.min((w-20)/(X1-X0),(h-20)/(Y1-Y0));
+  const ox=(w-(X1-X0)*sc)/2-X0*sc, oy=(h+(Y1-Y0)*sc)/2+Y0*sc;
+  const SX=x=>ox+x*sc, SY=y=>oy-y*sc;
+  /* смуга поля з позначками ⊗ (B від нас) */
+  g.fillStyle='rgba(42,120,214,.07)'; g.fillRect(SX(0),0,G.d*sc,h);
+  g.strokeStyle='rgba(42,120,214,.5)'; g.lineWidth=1.2;
+  g.beginPath(); g.moveTo(SX(0),0); g.lineTo(SX(0),h); g.moveTo(SX(G.d),0); g.lineTo(SX(G.d),h); g.stroke();
+  const st=Math.max(18,G.d*sc/Math.max(1,Math.round(G.d*sc/34)));
+  for(let x=SX(0)+st/2;x<SX(G.d);x+=st) for(let y=st/2;y<h;y+=st){
+    g.strokeStyle='rgba(42,120,214,.35)'; g.lineWidth=1;
+    g.beginPath(); g.arc(x,y,5,0,7); g.moveTo(x-3.5,y-3.5); g.lineTo(x+3.5,y+3.5); g.moveTo(x+3.5,y-3.5); g.lineTo(x-3.5,y+3.5); g.stroke();
+  }
+  txt(g,'B',SX(G.d)+8,16,{color:'#1c5cab',size:15,bold:true,it:true,serif:true});
+  txt(g,'d',SX(G.d/2),h-12,{color:CLR.sec,size:14,it:true,serif:true,align:'center'});
+  /* початковий напрямок */
+  g.strokeStyle=CLR.axis; g.setLineDash([4,4]); g.lineWidth=1;
+  g.beginPath(); g.moveTo(SX(X0),SY(0)); g.lineTo(SX(X1),SY(0)); g.stroke(); g.setLineDash([]);
+  /* коло траєкторії */
+  if(S.circ){
+    g.strokeStyle='rgba(235,104,52,.35)'; g.setLineDash([3,4]);
+    g.beginPath(); g.arc(SX(0),SY(G.R),G.R*sc,0,7); g.stroke(); g.setLineDash([]);
+    g.beginPath(); g.arc(SX(0),SY(G.R),3,0,7); g.fillStyle=CLR.k2; g.fill();
+    txt(g,'R',SX(0)+8,SY(G.R/2),{color:'#b8431a',size:14,it:true,serif:true});
+    g.strokeStyle='rgba(235,104,52,.5)'; g.beginPath(); g.moveTo(SX(0),SY(G.R)); g.lineTo(SX(0),SY(0)); g.stroke();
+  }
+  /* траєкторія до поточного моменту */
+  const sTot=0.12+G.R*G.al+0.5, sNow=-0.12+S.f*sTot;
+  g.strokeStyle=CLR.k2; g.lineWidth=2.4; g.beginPath();
+  const n=240; let pts=[];
+  for(let i=0;i<=n;i++){const s=-0.12+(sNow+0.12)*i/n; const p=posAt(s,G); pts.push(p);
+    i?g.lineTo(SX(p[0]),SY(p[1])):g.moveTo(SX(p[0]),SY(p[1]));}
+  g.stroke();
+  /* «транспортир»: кут, виміряний по двох останніх точках траєкторії після вильоту */
+  if(sNow>G.R*G.al+0.02){
+    const a=posAt(sNow-0.01,G), c=posAt(sNow,G);
+    MEAS=Math.atan2(c[1]-a[1],c[0]-a[0]);
+    const ex=SX(G.xe), ey=SY(G.ye);
+    g.strokeStyle=CLR.mut; g.setLineDash([3,3]); g.lineWidth=1;
+    g.beginPath(); g.moveTo(ex,ey); g.lineTo(ex+90,ey); g.stroke(); g.setLineDash([]);
+    g.strokeStyle=CLR.want; g.lineWidth=1.6; g.beginPath(); g.arc(ex,ey,56,-MEAS,0); g.stroke();
+    txt(g,'α',ex+64,ey-16,{color:CLR.want,size:16,bold:true,it:true,serif:true});
+  } else MEAS=NaN;
+  /* протон, швидкість і сила */
+  const p=pts[pts.length-1], px=SX(p[0]), py=SY(p[1]);
+  if(isFinite(px)&&isFinite(py)){
+    arrow(g,px,py,px+48*Math.cos(p[2]),py-48*Math.sin(p[2]),CLR.ink,2.2);
+    if(p[0]>0&&p[0]<G.d) arrow(g,px,py,px-34*Math.sin(p[2]),py-34*Math.cos(p[2]),CLR.k3,2.4);
+    g.beginPath(); g.arc(px,py,7,0,7); g.fillStyle=CLR.want; g.fill(); g.strokeStyle='#fff'; g.lineWidth=2; g.stroke();
+    txt(g,'+',px,py,{color:'#fff',size:11,bold:true,align:'center'});
+  }
+}
+
+function nums(G){
+  const alpha=G.d/G.R*180/Math.PI;
+  $('num').innerHTML=
+    cell('v',fmt(G.v/1e6,2)+' Мм/с')+cell('R',fmt(G.R*100,1)+' см','#b8431a')+
+    cell('d / R',fmt(G.d/G.R,3))+
+    cell('кут за формулою в коді',fmt(alpha,1)+'°',CLR.want)+
+    cell('кут, виміряний по траєкторії',isFinite(MEAS)?fmt(MEAS*180/Math.PI,1)+'°':'—');
+}
+
+function sync(){
+  S.U=+$('sU').value; S.B=+$('sB').value; S.d=+$('sD').value;
+  $('oU').textContent=fmt(S.U,0)+' кВ'; $('oB').textContent=fmt(S.B,2)+' Тл'; $('oD').textContent=fmt(S.d,1)+' см';
+  S.f=0; S.play=true; $('play').textContent='❚❚';
+}
+['sU','sB','sD'].forEach(id=>$(id).addEventListener('input',sync));
+$('restart').onclick=()=>{S.f=0;S.play=true;$('play').textContent='❚❚';};
+$('play').onclick=()=>{if(S.f>=1){S.f=0;S.play=true;} else S.play=!S.play; $('play').textContent=S.play?'❚❚':'▶';};
+$('cCirc').onchange=e=>S.circ=e.target.checked;
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  if(S.play){S.f=Math.min(1,S.f+dt/3.5); if(S.f>=1){S.play=false;$('play').textContent='↻';}}
+  const G=geom();
+  try{draw(G); nums(G);}catch(e){console.error(e);}
+  requestAnimationFrame(loop);
+}
+sync(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
